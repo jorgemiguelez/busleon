@@ -1,0 +1,8 @@
+BusLeón - versión web
+
+Sube TODA esta carpeta tal cual (index.html, leon.json, places.json,
+manifest.webmanifest, sw.js e iconos) a un hosting gratis con HTTPS:
+- Netlify: app.netlify.com/drop  -> arrastra la carpeta.
+- Cloudflare Pages o GitHub Pages también sirven.
+Abre la dirección en el móvil y pulsa "Añadir a pantalla de inicio".
+Para probar en tu ordenador: en esta carpeta, "python -m http.server" y abre http://localhost:8000

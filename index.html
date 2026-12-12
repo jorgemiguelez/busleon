@@ -621,7 +621,7 @@ const setupDict=d=>{if(!d)return;DICT=d;
  d.onState(({state})=>{if(state==='listening'){VO.on=true;micState();return}if(state==='idle'&&VO.on){VO.on=false;micState();voiceDone()}});
  const m=document.getElementById('mic');m.hidden=false;m.onclick=voice;if(PL.active)renderPlan()};
 const initVoice=()=>{try{if(window.claude&&window.claude.use)window.claude.use('dictation').then(setupDict).catch(()=>{});else setupDict(webDict())}catch(e){}
- try{if(!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}};
+ try{if(!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}};
 const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT();initMap();redraw();drawRoutes();drawBuses();renderChips();renderPanel();setStatus();initVoice();{const wb=document.getElementById('wxb');wb.dataset.go='wxp';wb.onclick=()=>pick(wb);}applyWx('ok');loadWx();
  panel.addEventListener('click',e=>pick(e.target));chips.addEventListener('click',e=>pick(e.target));
  const qi=document.getElementById('q');qi.addEventListener('input',()=>{VIEWWX=false;q=qi.value.trim();document.getElementById('qx').hidden=!q;sheet.classList.remove('min');renderPanel()});

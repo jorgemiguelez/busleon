@@ -54,6 +54,8 @@ body{background:var(--land);color:var(--ink);font:15px/1.4 Roboto,system-ui,sans
 .status{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:156px;max-width:calc(100vw - 24px);background:var(--bg);box-shadow:var(--shadow);border-radius:16px;padding:6px 12px;font-size:13px;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:8px}
 .live{width:8px;height:8px;border-radius:50%;background:#1e8e3e;animation:p 1.6s infinite}
 .live.demo{background:#f29900}.live.off{background:#9aa0a6;animation:none}
+.when{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mut)}.when select,.when input{font:500 15px Roboto,sans-serif;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:8px;height:38px;padding:0 10px}.when select{flex:1;min-width:0}.when input{width:124px}.when .at{font-size:14px}
+.dtag{display:inline-block;font-size:12px;font-weight:500;color:#fff;background:#5f6368;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
 .night{display:flex;gap:12px;align-items:flex-start;margin:12px 14px 2px;padding:12px 14px;border-radius:12px;background:light-dark(#e8f0fe,#1f2a3d)}.night .moon{font-size:22px;line-height:1.1}.night b{display:block;font-weight:500}.night small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 @keyframes p{50%{opacity:.25}}
 .wxb{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:28px;padding:0 9px;font:500 13px Roboto,sans-serif;cursor:pointer;white-space:nowrap}
@@ -457,8 +459,32 @@ const pick=t=>{const e=t.closest('[data-bus],[data-stop],[data-line],[data-go]')
  document.getElementById('q').value=q;document.getElementById('qx').hidden=!q;sheet.classList.remove('min');
  redraw();drawRoutes();drawBuses();drawPlan();renderPanel();renderChips();return true};
 /* ---- trip planner ---- */
-const WALK=1.25,WF=1.3,MAXW=900,XFER=250;
+const WALK=1.25,WF=1.3,MAXW=1000,XFER=250;
 const wd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*WF;
+/* red peatonal (OpenStreetMap): calles, aceras, sendas */
+let WG=null;const WCELL=120;
+const loadWalk=()=>{if(loadWalk.p)return loadWalk.p;loadWalk.p=fetch('walk.json').then(r=>r.json()).then(j=>{const n=j.n,e=j.e,N=n.length/2,deg=new Int32Array(N+1);
+ for(let i=0;i<e.length;i+=3){deg[e[i]+1]++;deg[e[i+1]+1]++}for(let i=0;i<N;i++)deg[i+1]+=deg[i];const fill=deg.slice(0,N),to=new Int32Array(deg[N]),ln=new Float32Array(deg[N]),ed=new Int32Array(deg[N]);
+ for(let i=0,k=0;i<e.length;i+=3,k++){const a=e[i],b=e[i+1],l=e[i+2]||1;let q=fill[a]++;to[q]=b;ln[q]=l;ed[q]=k*2;q=fill[b]++;to[q]=a;ln[q]=l;ed[q]=k*2+1}
+ const grid=new Map();for(let i=0;i<N;i++){const key=Math.floor(n[2*i]/WCELL)+','+Math.floor(n[2*i+1]/WCELL);(grid.get(key)||grid.set(key,[]).get(key)).push(i)}
+ WG={n,N,off:deg,to,ln,ed,g:j.g,grid,snapC:new Map()};if(PL.active&&PL.o&&PL.d){runPlan();renderRes()}}).catch(()=>{loadWalk.p=null});return loadWalk.p};
+const wSnap=p=>{if(!WG)return null;const k=Math.round(p[0])+','+Math.round(p[1]);if(WG.snapC.has(k))return WG.snapC.get(k);const cx=Math.floor(p[0]/WCELL),cy=Math.floor(p[1]/WCELL);let b=-1,bd=1e18;
+ for(let r=0;r<=3;r++){for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const c=WG.grid.get((cx+dx)+','+(cy+dy));if(!c)continue;for(const i of c){const d=(WG.n[2*i]-p[0])**2+(WG.n[2*i+1]-p[1])**2;if(d<bd){bd=d;b=i}}}if(b>=0&&r>=1)break}
+ const res=b>=0&&bd<350*350?{v:b,d:Math.sqrt(bd)}:null;WG.snapC.set(k,res);return res};
+class Heap{constructor(){this.k=[];this.v=[]}push(k,v){const K=this.k,V=this.v;let i=K.length;K.push(k);V.push(v);while(i>0){const p=(i-1)>>1;if(K[p]<=k)break;K[i]=K[p];V[i]=V[p];i=p}K[i]=k;V[i]=v}
+ pop(){const K=this.k,V=this.v,top=V[0],lk=K.pop(),lv=V.pop(),n=K.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&K[c+1]<K[c])c++;if(K[c]>=lk)break;K[i]=K[c];V[i]=V[c];i=c}K[i]=lk;V[i]=lv}return top}get size(){return this.v.length}}
+const wDij=(src,lim)=>{const D=new Float32Array(WG.N).fill(Infinity),P=new Int32Array(WG.N).fill(-1),Q=new Int32Array(WG.N).fill(-1),h=new Heap();D[src]=0;h.push(0,src);
+ while(h.size){const u=h.pop(),du=D[u];if(du>lim)break;for(let q=WG.off[u];q<WG.off[u+1];q++){const v=WG.to[q],nd=du+WG.ln[q];if(nd<D[v]){D[v]=nd;P[v]=u;Q[v]=q;h.push(nd,v)}}}return{D,P,Q,src}};
+const wFrom=(p,lim)=>{const s=wSnap(p);if(!s)return null;const t=wDij(s.v,lim);t.sd=s.d;t.p=p;return t};
+const wDist=(T,p)=>{if(!T)return null;const s=wSnap(p);if(!s)return null;const d=T.D[s.v];return d===Infinity?null:d+s.d+T.sd};
+const edgePts=(q,rev)=>{const k=WG.ed[q]>>1,fw=!(WG.ed[q]&1),g=WG.g[k]||[],a=[];for(let i=0;i<g.length;i+=2)a.push([g[i],g[i+1]]);return fw?a:a.reverse()};
+const wPathT=(T,p)=>{const s=wSnap(p);if(!s||T.D[s.v]===Infinity)return null;const out=[];let v=s.v;out.push([WG.n[2*v],WG.n[2*v+1]]);
+ while(v!==T.src){const q=T.Q[v],u=T.P[v];if(q<0||u<0)return null;
+  const g=edgePts(q);for(let i=g.length-1;i>=0;i--)out.push(g[i]);out.push([WG.n[2*u],WG.n[2*u+1]]);v=u}return out.reverse()};
+const WPC=new Map();
+const walkGeom=(a,b)=>{const key=a.map(Math.round)+'|'+b.map(Math.round);if(WPC.has(key))return WPC.get(key);let res=null;
+ if(WG){const sa=wSnap(a),sb=wSnap(b);if(sa&&sb){const lim=Math.max(1500,Math.hypot(a[0]-b[0],a[1]-b[1])*2.2);const T=wDij(sa.v,lim);T.sd=sa.d;const P=wPathT(T,b);if(P){let m=sa.d+sb.d+T.D[sb.v];res={pts:[a,...P,b],m}}}}
+ WPC.set(key,res);return res};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 let PLACES=[],ENTRIES=[];
 let PX=null,SR=[];
@@ -468,7 +494,7 @@ const buildPlaces=()=>{PLACES=[];const seen=new Set(),add=(n,p,t,ex)=>{const k=n
  if(PX){for(const[nm,t,x,y]of PX.p)add(nm,[x,y],t);PX.s.forEach(([nm,x,y],i)=>add(nm,[x,y],'Calle',{sid:i}))}
  for(const S of Object.values(STOPS))add(S.n,S.p,'Parada de bus');
  for(const[nm,c,len,pts]of D.labels)add(nm,pts[pts.length>>1],'Calle');
- if(!ENTRIES.length)for(const l of L)l.dirs.forEach((dr,j)=>dr.st.forEach((s,i)=>{if(i<dr.st.length-1||l.circ)ENTRIES.push({l,j,i,p:s.p,k:s.k})}));
+ if(!ENTRIES.length||!L.includes(ENTRIES[0].l)){ENTRIES=[];WPC.clear()}if(!ENTRIES.length)for(const l of L)l.dirs.forEach((dr,j)=>dr.st.forEach((s,i)=>{if(i<dr.st.length-1||l.circ)ENTRIES.push({l,j,i,p:s.p,k:s.k})}));
  for(const pl of PLACES){const a=ALIAS[pl.n];if(a){pl.k+=' '+nq(a);pl.al=1}if(/^(Facultad|Escuela de Ingenier|Escuela Universitaria)/.test(pl.n)&&pl.t!=='Calle')pl.t='Universidad'}
  if(PX){ADDR=new Map();ADDS=new Map();for(const[i,hn,x,y]of PX.a){ADDR.set(i+'|'+norm(hn),[x,y]);(ADDS.get(i)||ADDS.set(i,[]).get(i)).push([parseInt(hn),x,y])}const byName=new Map();PX.s.forEach(([nm],i)=>{const k=nq(nm);(byName.get(k)||byName.set(k,[]).get(k)).push(i)});SIDS=byName}};
 const ALIAS={"San Juan de Dios": "hospital san juan de dios", "Complejo Asistencial Universitario de León": "hospital de leon hospital general hospital universitario hospital clinico hospital grande caule", "Facultad de Ciencias Económicas y Empresariales": "economia empresariales ade facultad de economia", "Escuela de Ingenierías Industrial e Informática y Aeroespacial": "industriales informatica aeroespacial facultad de ingenieria escuela de ingenieros", "Escuela de Ingeniería Agraria y Forestal": "agricolas agronomos forestales", "Facultad de Ciencias Biológicas y Ambientales": "biologia biologicas ambientales facultad de biologia", "Facultad de Educación": "magisterio facultad de magisterio", "Facultad de Ciencias de la Actividad Física y del Deporte": "inef deporte fcafd facultad de deporte", "Facultad de Ciencias de la Salud": "enfermeria fisioterapia", "Facultad de Derecho": "ciencias del trabajo relaciones laborales", "Facultad de Filosofía y Letras": "letras historia filologia", "Facultad de Veterinaria": "veterinaria", "Palacio de Congresos y Exposiciones de León": "palacio de exposiciones palacio de congresos", "C.N.P. - Comisaria Provincial de León": "policia nacional comisaria dni pasaporte", "Policía Municipal de León": "policia local", "ECyL León II - Oficina del Servicio Público de Empleo": "paro oficina de empleo inem", "Cementerio Municipal de León (San Froilán)": "cementerio de leon", "Universidad de León - Campus Universitario de Vegazanas": "universidad de leon ule campus vegazana", "Estación de León-Padre Isla": "renfe ave tren estacion de tren", "Auditorio Ciudad de León": "auditorio", "Ayuntamiento de León": "ayuntamiento", "Mercado del Conde Luna": "mercado de abastos"};
@@ -493,13 +519,15 @@ const findPlaces=q=>{let n=nq(q||'');if(n.length<2)return[];let num=null;const m
 const nearName=p=>{let b=null,bd=1e9;for(const S of Object.values(STOPS)){const d=(S.p[0]-p[0])**2+(S.p[1]-p[1])**2;if(d<bd){bd=d;b=S}}return b?short(b.n):''};
 const subT=p=>p.t==='Parada de bus'?'Parada de bus':esc(p.t)+' · cerca de '+esc(nearName(p.p));
 const nextBus=(l,j,i,t)=>{const a=arrAt(l,j,i,t);return a.length?a[0].w:1e9};
-const plan=(o,d,t0)=>{const opts=[],wAll=wd(o.p,d.p);
+const plan=(o,d,t0)=>{const opts=[],Ot=WG?wFrom(o.p,MAXW+400):null,Dt=WG?wFrom(d.p,MAXW+400):null,
+ dO=p=>{const v=wDist(Ot,p);return v!=null?v:(Ot&&wSnap(p)?1e9:wd(o.p,p))},dD=p=>{const v=wDist(Dt,p);return v!=null?v:(Dt&&wSnap(p)?1e9:wd(p,d.p))},
+ wg=walkGeom(o.p,d.p),wAll=wg?wg.m:wd(o.p,d.p);
  opts.push({legs:[{w:1,a:o.p,b:d.p,m:wAll,t0,t1:t0+wAll/WALK}],arr:t0+wAll/WALK,walk:wAll,bus:0});
- const nearO=ENTRIES.map(e=>({...e,dist:wd(o.p,e.p)})).filter(e=>e.dist<MAXW);
- const nearD=new Map();for(const l of L)l.dirs.forEach((dr,j)=>dr.st.forEach((s,i)=>{const dd=wd(s.p,d.p);if(dd<MAXW){const key=l.id+'|'+j;(nearD.get(key)||nearD.set(key,[]).get(key)).push({i,dist:dd,s})}}));
+ const nearO=ENTRIES.map(e=>({...e,dist:dO(e.p)})).filter(e=>e.dist<MAXW);
+ const nearD=new Map();for(const l of L)l.dirs.forEach((dr,j)=>dr.st.forEach((s,i)=>{const dd=dD(s.p);if(dd<MAXW){const key=l.id+'|'+j;(nearD.get(key)||nearD.set(key,[]).get(key)).push({i,dist:dd,s})}}));
  const best=new Map();const keep=(key,op)=>{const b=best.get(key);if(!b||op.arr<b.arr)best.set(key,op)};
  const busLeg=(l,j,i,k,tAt)=>{const dr=l.dirs[j],w=nextBus(l,j,i,tAt),dep=tAt+w;return{l,j,i,k,wait:w,dep,arr:dep+dr.ph[k]-dr.ph[i]}};
- for(const b of nearO){const tb=t0+b.dist/WALK,dr=b.l.dirs[b.j];const w1=nextBus(b.l,b.j,b.i,tb);if(w1>3600)continue;const dep=tb+w1;
+ for(const b of nearO){const tb=t0+b.dist/WALK,dr=b.l.dirs[b.j];const w1=nextBus(b.l,b.j,b.i,tb);if(w1>10800)continue;const dep=tb+w1;
   const al=nearD.get(b.l.id+'|'+b.j)||[];
   for(const a of al)if(a.i>b.i){const arr=dep+dr.ph[a.i]-dr.ph[b.i];const leg={l:b.l,j:b.j,i:b.i,k:a.i,wait:w1,dep,arr};
    keep(b.l.id,{legs:[{w:1,a:o.p,b:dr.st[b.i].p,m:b.dist,t0,t1:tb},leg,{w:1,a:dr.st[a.i].p,b:d.p,m:a.dist,t0:arr,t1:arr+a.dist/WALK}],arr:arr+a.dist/WALK,walk:b.dist+a.dist,bus:1})}
@@ -511,9 +539,18 @@ const plan=(o,d,t0)=>{const opts=[],wAll=wd(o.p,d.p);
      keep(b.l.id+'>'+e.l.id,{legs:[{w:1,a:o.p,b:dr.st[b.i].p,m:b.dist,t0,t1:tb},{l:b.l,j:b.j,i:b.i,k,wait:w1,dep,arr:tk},{w:1,a:sp,b:e.p,m:xd,t0:tk,t1:tk+xd/WALK},{l:e.l,j:e.j,i:e.i,k:a.i,wait:leg2w,dep:dep2,arr:arr2},{w:1,a:dr2.st[a.i].p,b:d.p,m:a.dist,t0:arr2,t1:fin}],arr:fin,walk:b.dist+xd+a.dist,bus:2})}}}}
  let all=[...best.values()];all.sort((a,b)=>a.arr-b.arr);
  const fastest=all[0];all=all.filter(x=>x.bus===1||!fastest||x.arr<fastest.arr+300);
- const res=[];for(const x of all){if(res.length>=4)break;if(res.some(r=>r.legs.filter(g=>!g.w).map(g=>g.l.id).join()===x.legs.filter(g=>!g.w).map(g=>g.l.id).join()))continue;res.push(x)}
+ const res=[];for(const x of all){if(res.length>=6)break;if(res.some(r=>r.legs.filter(g=>!g.w).map(g=>g.l.id).join()===x.legs.filter(g=>!g.w).map(g=>g.l.id).join()))continue;res.push(x)}
  if(opts[0].arr<(res[0]?.arr??1e18)+240||wAll<700)res.push(opts[0]);
  return res.sort((a,b)=>a.arr-b.arr)};
+const dateAt=dd=>new Date(Date.now()+dd*864e5);
+const withDay=(dd,fn)=>{const sD=DAY,sW=DOW;DAY=dayType(dateAt(dd));try{return fn()}finally{DAY=sD;DOW=sW}};
+const dlab=dd=>dd===0?'hoy':dd===1?'mañana':WD[dateAt(dd).getDay()];
+const tidy=x=>{const L0=x.legs[0],L1=x.legs[1];if(L0&&L0.w&&L1&&!L1.w&&L1.wait>60){const sh=L1.wait-60;L0.t0+=sh;L0.t1+=sh;L1.wait=60}x.start=x.legs[0].t0;return x};
+const planAll=(o,d)=>{const w=PL.when,dd0=w?w.dd:0,t0=w?w.t:T;
+ const run=(dd,t,busOnly)=>withDay(dd,()=>plan(o,d,t).filter(x=>!busOnly||x.bus).map(x=>{const y=tidy({...x,legs:x.legs.map(g=>({...g})),dd});const fb=y.legs.find(g=>!g.w);if(fb)y.next=arrAt(fb.l,fb.j,fb.i,fb.dep+90).slice(0,2).map(a=>fb.dep+90+a.w);return y}));
+ let res=run(dd0,t0,false);const busN=res.filter(x=>x.bus).length;
+ if(busN<3)for(let k=1;k<=4;k++){const dt=dtOf(dateAt(dd0+k));let f0=null;for(const l of L){const v=fstOf(l,dt);if(v!=null&&(f0==null||v<f0))f0=v}if(f0==null)continue;const more=run(dd0+k,Math.max(0,f0*60-1500),true);if(more.length){res=res.concat(more.slice(0,Math.max(2,3-busN)));break}}
+ return res.sort((a,b)=>(a.dd-b.dd)*864e2+(a.arr-b.arr)||(b.start-a.start))};
 const mins=s=>Math.max(1,Math.round(s/60));
 const fmtM=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
 const optSummary=(o)=>{const p=o.legs.map(g=>g.w?(g.m<30?'':`<span class="wk">${IC.walk}${mins(g.t1-g.t0)}</span>`):pill(g.l)).filter(Boolean);return p.length?p.join('<span class="chv">›</span>'):`<span class="wk">${IC.walk} Solo a pie</span>`};
@@ -522,7 +559,7 @@ const PL={o:null,d:null,pick:null,opts:null,opt:0,active:false};
 const planLines=()=>{const o=PL.active&&PL.opts&&PL.opts[PL.opt];return o?new Set(o.legs.filter(g=>!g.w).map(g=>g.l.id)):null};
 const drawPlan=()=>{let h='';const m=mpp();
  if(PL.active){const o=PL.opts&&PL.opts[PL.opt];
-  if(o)for(const g of o.legs){if(g.w){if(g.m<20)continue;h+=`<line x1="${g.a[0]}" y1="${g.a[1]}" x2="${g.b[0]}" y2="${g.b[1]}" stroke="var(--sel)" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}
+  if(o)for(const g of o.legs){if(g.w){if(g.m<20)continue;const wg=walkGeom(g.a,g.b),P=wg?wg.pts:[g.a,g.b];h+=`<polyline points="${pts(P)}" fill="none" stroke="var(--sel)" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
    else{const dr=g.l.dirs[g.j],P=subPath(dr,dr.st[g.i].d,dr.st[g.k].d);h+=`<polyline points="${pts(P)}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts(P)}" fill="none" stroke="${g.l.c}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
     for(const s of[dr.st[g.i],dr.st[g.k]])h+=`<g transform="translate(${s.p[0]},${s.p[1]}) scale(${m})"><circle r="6" fill="#fff" stroke="${g.l.c}" stroke-width="3"/></g>`}}
   if(PL.o)h+=`<g transform="translate(${PL.o.p[0]},${PL.o.p[1]}) scale(${m})"><circle r="11" fill="var(--sel)" opacity=".25"/><circle r="7" fill="var(--sel)" stroke="#fff" stroke-width="2.5"/></g>`;
@@ -557,15 +594,19 @@ const myLoc=f=>{if(ME){PL[f]={n:'Tu ubicación',p:ME.p,me:1};if(PL.save){runPlan
  err=>locFail(f),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})};
 const startSave=k=>{PL.prev={o:PL.o,d:PL.d,act:PL.active};PL.save=k;PL.active=true;PL.o=null;PL.d=null;PL.opts=null;PL.pick=null;sel={line:null,bus:null,stop:null,dir:0};follow=false;q='';document.getElementById('q').value='';sheet.classList.remove('min');redraw();drawRoutes();drawBuses();drawPlan();renderPlan()};
 const spotGo=(k,edit)=>{if(edit||!SPOT[k]){startSave(k);return}const v=SPOT[k];if(PL.active&&!PL.save&&PL.sf){PL[PL.sf]=v;runPlan();renderPlan()}else startPlan(null,v)};
-const startPlan=(o,d)=>{PL.save=null;PL.active=true;PL.o=o||PL.o;PL.d=d||PL.d;PL.opts=null;PL.opt=0;PL.pick=null;sel={line:null,bus:null,stop:null,dir:0};follow=false;q='';document.getElementById('q').value='';sheet.classList.remove('min');runPlan();renderPlan()};
-const runPlan=()=>{if(PL.save){if(PL.d){const k=PL.save,v=PL.d,pv=PL.prev||{};saveSpot(k,v);PL.save=null;PL.o=pv.o||null;PL.d=pv.d||null;PL.active=false;PL.opts=null;vb=FIT();redraw();drawRoutes();drawBuses();drawPlan();renderPanel();toast(`<small>${SPN[k]} guardada</small><b>${esc(v.n)}</b>`)}else drawPlan();return}if(PL.o&&PL.d){PL.opts=plan(PL.o,PL.d,T);PL.opt=0;PL.t=T;const P=[PL.o.p,PL.d.p];fitPts(P)}else PL.opts=null;redraw();drawRoutes();drawBuses();drawPlan()};
+const startPlan=(o,d)=>{loadWalk();PL.save=null;PL.active=true;PL.o=o||PL.o;PL.d=d||PL.d;PL.opts=null;PL.opt=0;PL.pick=null;sel={line:null,bus:null,stop:null,dir:0};follow=false;q='';document.getElementById('q').value='';sheet.classList.remove('min');runPlan();renderPlan()};
+const runPlan=()=>{if(PL.save){if(PL.d){const k=PL.save,v=PL.d,pv=PL.prev||{};saveSpot(k,v);PL.save=null;PL.o=pv.o||null;PL.d=pv.d||null;PL.active=false;PL.opts=null;vb=FIT();redraw();drawRoutes();drawBuses();drawPlan();renderPanel();toast(`<small>${SPN[k]} guardada</small><b>${esc(v.n)}</b>`)}else drawPlan();return}if(PL.o&&PL.d){PL.opts=planAll(PL.o,PL.d);PL.opt=0;PL.t=PL.when?PL.when.t:T;PL.dd0=PL.when?PL.when.dd:0;const P=[PL.o.p,PL.d.p];fitPts(P)}else PL.opts=null;redraw();drawRoutes();drawBuses();drawPlan()};
 const field=(f,lab)=>{const v=PL[f];return `<div class="pf"><span class="dot ${f}">${f==='d'?IC.pin:''}</span><input id="pf-${f}" data-f="${f}" value="${v?esc(v.n):''}" placeholder="${lab}" autocomplete="off" aria-label="${lab}">${f==='d'&&DICT?`<button type="button" class="mic${VO.on?' on':''}" data-go="voice" aria-label="Dictar destino" title="Dictar destino">${IC.mic}</button>`:''}<button class="mini" data-go="pick-${f}" aria-label="Elegir en el mapa" title="Elegir en el mapa">${IC.tgt}</button></div>`};
+const whenRow=()=>{const w=PL.when,o=['<option value="now">Salir ahora</option>'];for(let k=0;k<7;k++){const lb=k===0?'Hoy':k===1?'Mañana':WD[dateAt(k).getDay()].replace(/^./,c=>c.toUpperCase())+' '+dateAt(k).getDate();o.push(`<option value="${k}" ${w&&w.dd===k?'selected':''}>${lb}</option>`)}
+ return `<div class="when"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/></svg><select id="pw-d" aria-label="Día de salida">${o.join('').replace('value="now">','value="now" '+(w?'':'selected')+'>')}</select>${w?`<span class="at">a las</span><input type="time" id="pw-t" value="${hhmm(w.t)}" step="300" aria-label="Hora de salida">`:''}</div>`};
+const bindWhen=()=>{const sd=document.getElementById('pw-d'),ti=document.getElementById('pw-t');if(sd)sd.onchange=()=>{const v=sd.value;if(v==='now')PL.when=null;else{const dd=+v;let t=PL.when?PL.when.t:(dd===0?Math.ceil((T+600)/900)*900:8*3600);PL.when={dd,t}}renderPlan();runPlan();renderRes()};
+ if(ti)ti.onchange=()=>{const m=/^(\d+):(\d+)/.exec(ti.value);if(!m)return;PL.when={dd:PL.when.dd,t:+m[1]*3600+ +m[2]*60};runPlan();renderRes()}};
 const renderPlan=()=>{if(!PL.active){renderPanel();return}
  if(PL.save){panel.innerHTML=`<div class="ph"><h2><button class="back" data-go="endsave" aria-label="Volver">‹</button><span style="flex:1">${PL.save==='home'?'Guardar casa':'Guardar trabajo'}</span></h2><p>Busca la dirección (por ejemplo "Calle Ancha 5") o márcala en el mapa.</p></div><div class="pbox" style="padding-right:14px">${field('d','Dirección de '+(PL.save==='home'?'tu casa':'tu trabajo'))}</div><div id="sug"></div><div id="pres"></div>${SPOT[PL.save]?`<div class="list"><button class="item" data-go="delspot"><span class="t"><b style="color:#d93025">Borrar ${SPN[PL.save].toLowerCase()}</b></span></button></div>`:''}`;
   const i=document.getElementById('pf-d');i.addEventListener('input',()=>sugg('d',i.value));i.addEventListener('focus',()=>sugg('d',i.value));setTimeout(()=>i.focus(),50);renderRes();return}
-let h=`<div class="ph"><h2><button class="back" data-go="endplan" aria-label="Volver">‹</button><span style="flex:1">Cómo llegar</span></h2></div><div class="pbox">${field('o','Punto de partida')}${field('d','Destino')}<button class="mini swap" data-go="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">${IC.swap}</button></div><div id="sug"></div><div id="pres"></div>`;
+let h=`<div class="ph"><h2><button class="back" data-go="endplan" aria-label="Volver">‹</button><span style="flex:1">Cómo llegar</span></h2></div><div class="pbox">${field('o','Punto de partida')}${field('d','Destino')}<button class="mini swap" data-go="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">${IC.swap}</button></div>${whenRow()}<div id="sug"></div><div id="pres"></div>`;
  panel.innerHTML=h;for(const f of['o','d']){const i=document.getElementById('pf-'+f);i.addEventListener('input',()=>sugg(f,i.value));i.addEventListener('focus',()=>{i.select();sugg(f,i.value)})}
- if(!PL.d)setTimeout(()=>document.getElementById(PL.o?'pf-d':'pf-d')?.focus(),50);renderRes()};
+ bindWhen();if(!PL.d)setTimeout(()=>document.getElementById(PL.o?'pf-d':'pf-d')?.focus(),50);renderRes()};
 const sugg=(f,v)=>{const r=findPlaces(v),el=document.getElementById('sug');if(!el)return;PL.sf=f;PL.sr=r;
  if(!(v||'').trim()){el.innerHTML=`<div class="list"><button class="item" data-go="myloc"><span class="pill" style="background:color-mix(in srgb,var(--sel) 15%,var(--bg));color:var(--sel)">${IC.loc.replace('<svg','<svg class="ic"')}</span><span class="t"><b style="color:var(--sel)">Tu ubicación</b><small>Usar el GPS del móvil</small></span></button>`+(PL.save?'':['home','work'].map(k=>`<button class="item" data-go="spot" data-k="${k}"><span class="pill" style="background:var(--soft);color:var(--sel)">${IC[k].replace('<svg','<svg class="ic"')}</span><span class="t"><b>${SPN[k]}</b><small>${SPOT[k]?esc(SPOT[k].n):(k==='home'?'Toca para guardarla':'Toca para guardarlo')}</small></span></button>`).join(''))+`</div>`;return}
  el.innerHTML=r.length?`<div class="list">`+r.map((p,i)=>`<button class="item" data-go="sug" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--mut)">${(p.t==='Parada de bus'?IC.bus:IC.pin).replace('<svg','<svg class="ic"')}</span><span class="t"><b>${esc(p.n)}</b><small>${subT(p)}</small></span></button>`).join('')+`</div>`:(v.trim().length>1?`<p class="note">No encuentro ese sitio. Prueba con otro nombre o elígelo en el mapa.</p>`:'')};
@@ -573,8 +614,9 @@ const renderRes=()=>{const el=document.getElementById('pres');if(!el)return;let 
  if(PL.save){el.innerHTML=PL.pick?`<div class="card">Toca en el mapa dónde está ${PL.save==='home'?'tu casa':'tu trabajo'}.</div>`:'';return}
  if(PL.pick)h=`<div class="card">Toca en el mapa el punto de ${PL.pick==='o'?'partida':'destino'}.</div>`;
  else if(!PL.o||!PL.d)h=`<p class="disc" style="padding-top:14px">Escribe una calle, una parada o un lugar, o elígelo directamente en el mapa.</p>`;
- else if(PL.opts){const o=PL.opts[PL.opt],bst=Math.min(...PL.opts.map(x=>x.arr));
-  h=`<div class="sub">Salida ahora · ${hhmm(PL.t)}</div>`+PL.opts.map((x,i)=>{const fb=x.legs.find(g=>!g.w);return `<button class="ropt ${i===PL.opt?'on':''}" data-go="opt" data-i="${i}"><div class="r1"><span class="tm">${hhmm(PL.t)} – ${hhmm(x.arr)}</span><span class="du ${x.arr===bst?'best':''}">${mins(x.arr-PL.t)} min</span></div><div class="r2">${optSummary(x)}</div><div class="r3">${fb?`Sale a las ${hhmm(fb.dep)} de ${esc(short(fb.l.dirs[fb.j].st[fb.i].n))} · `:''}${fmtM(x.walk)} a pie${x.bus===2?' · 1 transbordo':''}</div></button>`}).join('');
+ else if(PL.opts){const o=PL.opts[PL.opt],bst=Math.min(...PL.opts.filter(x=>x.dd===PL.opts[0].dd).map(x=>x.arr));
+  const d0=PL.dd0||0,dl=x=>x.dd!==d0?`<span class="dtag">${dlab(x.dd)}</span>`:'',firstOther=PL.opts.findIndex(x=>x.dd!==d0);
+  h=`<div class="sub">${PL.when?'Salir '+(d0===0?'hoy':d0===1?'mañana':'el '+dlab(d0))+' a las '+hhmm(PL.t):'Salir ahora · '+hhmm(PL.t)}</div>`+(PL.opts.some(x=>x.dd===d0&&x.bus)?'':`<div class="night" style="margin-top:6px"><span class="moon" aria-hidden="true">🌙</span><span><b>No hay autobuses a esa hora</b><small>Te enseño cómo ir andando y los primeros autobuses ${firstOther>=0?dlab(PL.opts[firstOther].dd):'disponibles'}.</small></span></div>`)+PL.opts.map((x,i)=>{const fb=x.legs.find(g=>!g.w),bstD=x.dd===PL.opts[0].dd&&x.arr===bst;return `${i===firstOther&&i>0?`<div class="sub">Primeros autobuses ${dlab(x.dd)}</div>`:''}<button class="ropt ${i===PL.opt?'on':''}" data-go="opt" data-i="${i}"><div class="r1"><span class="tm">${dl(x)}${hhmm(x.start)} – ${hhmm(x.arr)}</span><span class="du ${bstD?'best':''}">${mins(x.arr-x.start)} min</span></div><div class="r2">${optSummary(x)}</div><div class="r3">${fb?`Bus a las ${hhmm(fb.dep)} en ${esc(short(fb.l.dirs[fb.j].st[fb.i].n))}${x.next&&x.next.length?' · siguientes '+x.next.map(hhmm).join(', '):''} · `:''}${fmtM(x.walk)} a pie${x.bus===2?' · 1 transbordo':''}</div></button>`}).join('');
   let tl='';const row=(cls,lc,t,body)=>`<div class="tr ${cls}" style="--lc:${lc}"><div class="t0">${t}</div><div class="rail"><span class="nd"></span></div><div class="bd">${body}</div></div>`;
   o.legs.forEach((g,i)=>{if(g.w){const nm=i===0?PL.o.n:o.legs[i-1].l.dirs[o.legs[i-1].j].st[o.legs[i-1].k].n;
     if(g.m<20){if(i===0)tl+=row('walk','var(--mut)',hhmm(g.t0),`<b>${esc(nm)}</b>`);return}
@@ -583,7 +625,7 @@ const renderRes=()=>{const el=document.getElementById('pres');if(!el)return;let 
     tl+=row('bus',g.l.c,hhmm(g.dep),`<b>${esc(dr.st[g.i].n)}</b><div class="lseg">${pill(g.l)}<span>Dirección ${esc(dest)}</span></div><small>${g.wait>30?'Espera '+mins(g.wait)+' min · ':''}${g.k-g.i} ${g.k-g.i===1?'parada':'paradas'} · ${mins(g.arr-g.dep)} min</small>`);
     const nx=o.legs[i+1];if(nx&&nx.w&&nx.m<20&&i+1<o.legs.length-1)tl+=row('walk','var(--mut)',hhmm(g.arr),`<b>${esc(dr.st[g.k].n)}</b>`)}});
   tl+=row('end','#ea4335',hhmm(o.arr),`<b>${esc(PL.d.n)}</b><small>Llegada</small>`);
-  h+=`<div class="sub">Itinerario</div><div class="tl">${tl}</div><p class="disc">Horas calculadas a partir del horario oficial de salidas de Alesa. El trayecto a pie es una estimación.</p>`}
+  h+=`<div class="sub">Itinerario</div><div class="tl">${tl}</div><p class="disc">Horas calculadas con el horario oficial de salidas${o.dd!==(PL.dd0||0)?' ('+dlab(o.dd)+')':''}. El trayecto a pie sigue las calles y aceras de OpenStreetMap (a 4,5 km/h).</p>`}
  el.innerHTML=h};
 const planPick=e=>{const d=e.dataset;
  if(d.go==='voice'){voice();return true}
@@ -689,7 +731,7 @@ const swapMap=async m=>{if(m===MAPM||!D)return;const prev=MAPM;MAPM=m;setMapTabs
 function placeStatus(){const st=document.getElementById('status'),tp=document.querySelector('.top');if(!st||!tp)return;st.style.top=''}addEventListener('resize',placeStatus);setTimeout(placeStatus,50);setTimeout(placeStatus,1500);
 document.getElementById('maps').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(b)swapMap(b.dataset.map)});setMapTabs();
 (async()=>{try{const r=await fetch(MAPM==='metro'?'metro.json':'leon.json');const rd=r.body.getReader();let got=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;const p=document.getElementById('prog');if(p)p.textContent=Math.round(got/1024)+' KB recibidos'}
- const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length}D=JSON.parse(new TextDecoder().decode(buf));start();if(MAPM==='city')setTimeout(()=>fetch('metro.json').then(r=>r.json()).then(j=>{DCACHE.metro=DCACHE.metro||j;addUnder()}).catch(()=>{}),1200);fetch('places.json').then(r=>r.json()).then(j=>{PX=j;buildPlaces();if(q)renderPanel()}).catch(()=>{})}
+ const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length}D=JSON.parse(new TextDecoder().decode(buf));start();setTimeout(loadWalk,2500);if(MAPM==='city')setTimeout(()=>fetch('metro.json').then(r=>r.json()).then(j=>{DCACHE.metro=DCACHE.metro||j;addUnder()}).catch(()=>{}),1200);fetch('places.json').then(r=>r.json()).then(j=>{PX=j;buildPlaces();if(q)renderPanel()}).catch(()=>{})}
  catch(e){ld.innerHTML='<div class="ph"><h2>No se pudo cargar el mapa</h2><p>Recarga la página para intentarlo de nuevo.</p></div>'}})();
 }
 </script>

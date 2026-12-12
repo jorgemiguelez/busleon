@@ -308,7 +308,7 @@ let LAYERS={};
 const mpp=()=>{const r=svg.getBoundingClientRect();return r.width&&r.height?Math.max(vb[2]/r.width,vb[3]/r.height):8};
 const wz=(w,m)=>m>6?w[0]:m>2.2?w[0]+(w[1]-w[0])*(6-m)/3.8:m>.7?w[1]+(w[2]-w[1])*(2.2-m)/1.5:w[2];
 const pr=(la,lo)=>{const[A,O,KX,KY]=D.proj;return[(lo-O)*KX,(A-la)*KY]};
-const BNDS={city:[300,-900,10000,10000],metro:[-4500,-10900,11600,9700]};
+const BNDS={city:[-3000,-4500,13000,12500],metro:[-4500,-10900,11600,9700]};
 function clampVB(){const r=svg.getBoundingClientRect();if(!r.width||!r.height||!vb||vb.some(isNaN))return;const B=D.bnd||BNDS[MAPM]||BNDS.city,bw=B[2]-B[0],bh=B[3]-B[1];
  const wide=r.width>=860,Lo=wide?432:0,Bo=wide?0:Math.min(r.height*.6,sheet.getBoundingClientRect().height||0),uw=r.width-Lo,uh=r.height-Bo;
  let m=Math.max(vb[2]/r.width,vb[3]/r.height);const mx=Math.min(bw/uw,bh/uh);let cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;
@@ -316,7 +316,10 @@ function clampVB(){const r=svg.getBoundingClientRect();if(!r.width||!r.height||!
  let x0=cx-r.width*m/2,y0=cy-r.height*m/2;x0=Math.min(Math.max(x0,B[0]-Lo*m),B[2]-r.width*m);y0=Math.min(Math.max(y0,B[1]),B[3]-uh*m);
  cx=x0+r.width*m/2;cy=y0+r.height*m/2;vb[0]=cx-vb[2]/2;vb[1]=cy-vb[3]/2}
 function setVB(){clampVB();svg.setAttribute('viewBox',vb.join(' '))}
-const FIT=()=>{const F=D.fit||[42.6215,-5.6050,42.5700,-5.5400],a=pr(F[0],F[1]),b=pr(F[2],F[3]),r=svg.getBoundingClientRect();let w=b[0]-a[0],h=b[1]-a[1];
+const fitLines=r=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of L)for(const d of l.dirs)for(const p of d.path){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
+ if(x0>x1)return null;const tp=document.querySelector('.top'),top=Math.max(tp?tp.getBoundingClientRect().bottom:0,148)+6,sh=sheet.classList.contains('full')?r.height*.42:(sheet.getBoundingClientRect().height||r.height*.42),bot=r.height-sh-8,lf=12,rt=r.width-62;
+ const aw=Math.max(80,rt-lf),ah=Math.max(80,bot-top),m=Math.max((x1-x0)/aw,(y1-y0)/ah)*1.04,cx=(x0+x1)/2,cy=(y0+y1)/2;return[cx-(lf+aw/2)*m,cy-(top+ah/2)*m,r.width*m,r.height*m]};
+const FIT=()=>{{const r=svg.getBoundingClientRect();if(r.width&&r.width<860&&L.length){const f=fitLines(r);if(f)return f}}const F=D.fit||[42.6215,-5.6050,42.5700,-5.5400],a=pr(F[0],F[1]),b=pr(F[2],F[3]),r=svg.getBoundingClientRect();let w=b[0]-a[0],h=b[1]-a[1];
  if(r.width>=860){const f=r.width/(r.width-430);return[a[0]-w*(f-1),a[1],w*f,h]}if(r.width)return[a[0],a[1]-h*.3,w,h*1.9];return[a[0],a[1],w,h]};
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const G={};

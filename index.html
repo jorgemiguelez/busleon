@@ -308,6 +308,14 @@ let LAYERS={};
 const mpp=()=>{const r=svg.getBoundingClientRect();return r.width&&r.height?Math.max(vb[2]/r.width,vb[3]/r.height):8};
 const wz=(w,m)=>m>6?w[0]:m>2.2?w[0]+(w[1]-w[0])*(6-m)/3.8:m>.7?w[1]+(w[2]-w[1])*(2.2-m)/1.5:w[2];
 const pr=(la,lo)=>{const[A,O,KX,KY]=D.proj;return[(lo-O)*KX,(A-la)*KY]};
+const BNDS={city:[300,-900,10000,10000],metro:[-4500,-10900,11600,9700]};
+function clampVB(){const r=svg.getBoundingClientRect();if(!r.width||!r.height||!vb||vb.some(isNaN))return;const B=D.bnd||BNDS[MAPM]||BNDS.city,bw=B[2]-B[0],bh=B[3]-B[1];
+ const wide=r.width>=860,Lo=wide?432:0,Bo=wide?0:Math.min(r.height*.6,sheet.getBoundingClientRect().height||0),uw=r.width-Lo,uh=r.height-Bo;
+ let m=Math.max(vb[2]/r.width,vb[3]/r.height);const mx=Math.min(bw/uw,bh/uh);let cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;
+ if(m>mx){const k=mx/m;vb[2]*=k;vb[3]*=k;m=mx}
+ let x0=cx-r.width*m/2,y0=cy-r.height*m/2;x0=Math.min(Math.max(x0,B[0]-Lo*m),B[2]-r.width*m);y0=Math.min(Math.max(y0,B[1]),B[3]-uh*m);
+ cx=x0+r.width*m/2;cy=y0+r.height*m/2;vb[0]=cx-vb[2]/2;vb[1]=cy-vb[3]/2}
+function setVB(){clampVB();svg.setAttribute('viewBox',vb.join(' '))}
 const FIT=()=>{const F=D.fit||[42.6215,-5.6050,42.5700,-5.5400],a=pr(F[0],F[1]),b=pr(F[2],F[3]),r=svg.getBoundingClientRect();let w=b[0]-a[0],h=b[1]-a[1];
  if(r.width>=860){const f=r.width/(r.width-430);return[a[0]-w*(f-1),a[1],w*f,h]}if(r.width)return[a[0],a[1]-h*.3,w,h*1.9];return[a[0],a[1],w,h]};
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -349,8 +357,8 @@ const drawBuses=()=>{const PLs=planLines();G.buses.innerHTML=B.map(b=>{const on=
 const moveBuses=()=>{const m=mpp();for(const g of G.buses.children){const b=BI[g.dataset.bus];if(!b)continue;const s=st(b,T),p=s.p;g.style.display=live?'':'none';g.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) scale(${(m*(m>18?.72:m>11?.86:1)).toFixed(3)})`);
  const q=s.lay?p:at(s.dr,s.x+15),dx=q[0]-p[0],dy=q[1]-p[1],ar=g.firstElementChild;if(Math.hypot(dx,dy)>1){ar.style.display='';ar.setAttribute('transform',`rotate(${(Math.atan2(dy,dx)*180/Math.PI+90).toFixed(0)})`)}else ar.style.display='none'}};
 let zt=0;
-const redraw=(full)=>{svg.setAttribute('viewBox',vb.join(' '));styleZoom();if(full!==false){drawLabels();drawStops();moveBuses()}drawMe()};
-const later=()=>{svg.setAttribute('viewBox',vb.join(' '));clearTimeout(zt);zt=setTimeout(()=>{redraw();drawPlan()},140)};
+const redraw=(full)=>{setVB();styleZoom();if(full!==false){drawLabels();drawStops();moveBuses()}drawMe()};
+const later=()=>{setVB();clearTimeout(zt);zt=setTimeout(()=>{redraw();drawPlan()},140)};
 /* panel */
 let SPOT={};try{SPOT=JSON.parse(localStorage.getItem('lv-spots')||'{}')}catch(e){}
 const SPN={home:'Casa',work:'Trabajo'};
@@ -639,7 +647,7 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
   if(P.size===1){drag={x:e.clientX,y:e.clientY,v:vb.slice()};moved=0;svg.classList.add('drag')}else if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),w:vb[2]};drag=null;moved=99}});
  svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=svg.getBoundingClientRect();zoom(pinch.w*pinch.d/d/vb[2],(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,1);return}
-  if(!drag)return;const m=mpp(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>5){follow=false;vb[0]=drag.v[0]-dx*m;vb[1]=drag.v[1]-dy*m;svg.setAttribute('viewBox',vb.join(' '))}});
+  if(!drag)return;const m=mpp(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>5){follow=false;vb[0]=drag.v[0]-dx*m;vb[1]=drag.v[1]-dy*m;setVB()}});
  const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;svg.classList.remove('drag');const was=drag;drag=null;
   if(was&&moved<=5&&e.type==='pointerup'){if(PL.pickMe){PL.pickMe=0;meSet(mapPoint(e.clientX,e.clientY),0,1);toast('<small>Tu ubicación</small>Listo. Usaré este punto como tu ubicación.');return}if(PL.active&&PL.pick){const p=mapPoint(e.clientX,e.clientY);PL[PL.pick]={n:nameAt(p),p};PL.pick=null;sheet.classList.remove('min');runPlan();renderPlan();return}const t=document.elementFromPoint(e.clientX,e.clientY);if(t)pick(t)}else if(moved>5&&P.size===0)redraw()};
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
@@ -652,7 +660,7 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
  let last=performance.now(),acc=0;
  const tick=now=>{const dt=Math.min(.5,(now-last)/1000);last=now;T+=dt*mul;if(!demo&&mul===1&&Math.abs(T-nowS())>2)T=nowS();
   if(refreshB())drawBuses();if(follow&&sel.bus&&!BI[sel.bus]){follow=false;sel.bus=null}
-  if(follow&&sel.bus){center(st(BI[sel.bus],T).p);svg.setAttribute('viewBox',vb.join(' '))}
+  if(follow&&sel.bus){center(st(BI[sel.bus],T).p);setVB()}
   moveBuses();acc+=dt;if(acc>1){acc=0;if(!demo&&mul===1){const nd=dayType(new Date());if(nd!==DAY){DAY=nd;refreshB.k=null;refreshB();drawBuses()}}setStatus();if(!PL.active)renderPanel()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick)};
 const zoom=(f,cx,cy,quick)=>{const r=svg.getBoundingClientRect(),m=mpp();cx=cx??r.width/2;cy=cy??r.height/2;

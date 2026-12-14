@@ -286,6 +286,10 @@ body.zl .wxc{border-color:transparent}
 .nb.z{opacity:.45}.nb.z svg{fill:var(--mut)}
 .wxi{display:inline-block;overflow:visible;width:1.2em;height:1.2em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wxc .wi{color:var(--brand)}.wxc .wi .wxi{width:26px;height:26px;display:block}.wxs .wxi{width:16px;height:16px}.wxb .wxi{width:16px;height:16px;vertical-align:-3px}
+.fbl{border:0;background:light-dark(#fff4e0,#33291a);box-shadow:inset 0 0 0 1.5px light-dark(#f5c46b,#6b5326);border-radius:16px;padding:12px 12px 12px 14px;gap:12px;margin:18px 14px 6px}
+.fbl .fi{flex:none;width:40px;height:40px;border-radius:12px;background:#f59e0b;display:grid;place-items:center}.fbl .fi svg{width:22px;height:22px;fill:#fff}
+.fbl .ft{flex:1;min-width:0}.fbl b{font:700 15px var(--disp)}
+.fbl .fgo{flex:none;background:var(--brand);color:#fff;font:600 13px Figtree,system-ui,sans-serif;border-radius:999px;padding:8px 14px}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};if(/busleon\.(es|vercel\.app)$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)}</script>
 </head>
@@ -564,7 +568,7 @@ const renderFb=()=>{const v=VIEWFB;if(v.sent){panel.innerHTML=`<div class="ph"><
 const fbSend=async()=>{const v=VIEWFB,e=document.getElementById('fb-e'),b=panel.querySelector('.send');const m=(v.m||'').trim();if(m.length<3){e.textContent='Escribe qué ha pasado, por favor.';return}
  b.disabled=true;b.textContent='Enviando…';try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:v.t,msg:m,contacto:v.ct||'',donde:v.c,mapa:MAPM,hora:hhmm(T),dia:new Date().toLocaleDateString('es-ES'),pantalla:innerWidth+'x'+innerHeight,hp:document.getElementById('fb-h').value})});if(!r.ok)throw 0;v.sent=1;renderFb();panel.scrollTop=0}
  catch(x){b.disabled=false;b.textContent='Enviar';e.textContent='No se ha podido enviar. Comprueba la conexión y prueba otra vez.'}};
-const fbLink=(t,sm)=>`<button class="fbl" data-go="fb"><span class="fi" aria-hidden="true">💬</span><span><b>${t}</b><small>${sm}</small></span></button>`;
+const fbLink=(t,sm)=>`<button class="fbl" data-go="fb"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg></span><span class="ft"><b>${t}</b><small>${sm}</small></span><span class="fgo">Avisar</span></button>`;
 const greet=()=>{const h=new Date().getHours();return h>=6&&h<14?'Buenos días':h>=14&&h<21?'Buenas tardes':'Buenas noches'};
 const dayNote=()=>{const d=new Date(),f=isFest(d),w=d.getDay();if(!f&&w>0&&w<6)return'';const off=L.filter(l=>fstOf(l,dtOf(d))==null).map(l=>l.id);
  return `<div class="notice"><span aria-hidden="true">📅</span><span><b>${f?'Hoy es festivo':w===6?'Hoy es sábado':'Hoy es domingo'}:</b> horario de ${w===6&&!f?'sábado':'domingo y festivos'}, con menos autobuses.${off.length?' No circula'+(off.length>1?'n las líneas ':' la línea ')+off.join(', ')+'.':''}</span></div>`};

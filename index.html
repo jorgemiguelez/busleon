@@ -61,6 +61,7 @@ body{background:var(--land);color:var(--ink);font:15px/1.4 Roboto,system-ui,sans
 .night{display:flex;gap:12px;align-items:flex-start;margin:12px 14px 2px;padding:12px 14px;border-radius:12px;background:light-dark(#e8f0fe,#1f2a3d)}.night .moon{font-size:22px;line-height:1.1}.night b{display:block;font-weight:500}.night small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 @keyframes p{50%{opacity:.25}}
 .wxb{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:28px;padding:0 9px;font:500 13px Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+.instb{display:inline-flex;align-items:center;gap:5px;padding:0 8px}.instb svg{width:17px;height:17px;fill:var(--sel)}.ig{margin:14px 14px 4px;padding:14px;border:1px solid var(--line);border-radius:14px}.ig.me{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}.ig h3{margin:0 0 10px;font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}.ig h3 em{font-style:normal;font-size:12px;color:var(--sel);background:light-dark(#e8f0fe,#1f2a3d);border-radius:999px;padding:2px 8px}.ig ol{margin:0;padding-left:22px;font-size:14px;line-height:1.55}.ig li{margin:4px 0}.ig li b{font-weight:500}.ig .k{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:var(--soft)}.ig .k svg{width:16px;height:16px;fill:var(--ink)}.ig small{display:block;color:var(--mut);font-size:13px;margin-top:8px}.ipros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 14px 0}.ipros span{font-size:13px;background:var(--soft);border-radius:999px;padding:6px 10px}.inow{display:block;width:calc(100% - 28px);margin:14px 14px 0;border:0;border-radius:24px;background:var(--sel);color:#fff;font:500 16px Roboto,sans-serif;height:48px;cursor:pointer}
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:none;color:var(--ink);font:500 13px Roboto,sans-serif;padding:0 10px;min-height:28px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--sel);color:var(--bg)}
@@ -195,7 +196,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 <svg id="map" role="application" aria-label="Mapa de León con las líneas de autobús y los autobuses en movimiento"></svg>
 <div class="top">
   <label class="search"><span class="logo" aria-hidden="true"></span><input id="q" type="search" placeholder="Buscar línea, parada o sitio" autocomplete="off"><button class="x" id="qx" aria-label="Borrar búsqueda" hidden>×</button><button type="button" class="mic" id="mic" aria-label="Decir a dónde vas" title="Decir a dónde vas" hidden><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button></label>
-  <div class="bar2"><div class="maps" id="maps" role="tablist" aria-label="Mapa"><button role="tab" data-map="city" aria-selected="true">Ciudad</button><button role="tab" data-map="metro" aria-selected="false"><span class="dk">Metropolitano · pueblos</span><span class="mb">Pueblos</span></button></div><div class="status" id="status"><span class="live" id="dot"></span><span id="clock">--:--</span><span id="mode">En directo (aprox.)</span><button id="wxb" class="wxb" aria-label="Tiempo">☀</button><div class="seg" role="group" aria-label="Velocidad"><button id="v1" aria-pressed="true">x1</button><button id="v10" aria-pressed="false">x10</button></div></div></div>
+  <div class="bar2"><div class="maps" id="maps" role="tablist" aria-label="Mapa"><button role="tab" data-map="city" aria-selected="true">Ciudad</button><button role="tab" data-map="metro" aria-selected="false"><span class="dk">Metropolitano · pueblos</span><span class="mb">Pueblos</span></button></div><div class="status" id="status"><span class="live" id="dot"></span><span id="clock">--:--</span><span id="mode">En directo (aprox.)</span><button id="wxb" class="wxb" aria-label="Tiempo">☀</button><button id="instb" class="wxb instb" aria-label="Instalar la app en el móvil" title="Instalar la app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-4-9V7h-2v3H8l4 4 4-4h-3z"/></svg><span class="dk">Instalar app</span></button></div></div>
   <div class="chips" id="chips" role="list" aria-label="Líneas"></div>
 </div>
 
@@ -435,8 +436,18 @@ const favs=()=>{if(!FAV.length)return `<p class="note" style="padding-top:12px">
   if(t==='s:'&&STOPS[k]){const r=live&&stopRows(k)[0];return `<button class="item" data-stop="${esc(k)}"><span class="pill" style="background:var(--mut)">P</span><span class="t"><b>${esc(STOPS[k].n)}</b><small>${r?'Línea '+r.l.id+' hacia '+esc(r.dest):'Parada'}</small></span>${r?eta(r.w):''}</button>`}return''}).join('')+`</div>`};
 const renderChips=()=>{chips.innerHTML=L.map(l=>`<button class="chip ${sel.line===l.id?'on':''}" role="listitem" data-line="${l.id}" aria-pressed="${sel.line===l.id}">${pill(l)}${esc(l.circ?'Circular':l.title.split(' → ').at(-1))}</button>`).join('')};
 let DEFI=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;PLAST=''});
-const instCard=()=>{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa||innerWidth>=860||localStorage.getItem('lv-inst'))return'';const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!ios&&!DEFI)return'';
- return `<div class="inst"><img src="icon-192.png" alt=""><span><b>Ten BusLeón en tu móvil</b><small>${ios?'Pulsa Compartir y luego "Añadir a pantalla de inicio"':'Ábrela como una app, sin descargar nada'}</small></span>${ios?'':'<button class="ib" data-go="inst">Instalar</button>'}<button class="ix" data-go="instx" aria-label="Cerrar">×</button></div>`};
+const isSA=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let VIEWIN=false;
+const instOpen=()=>{VIEWWX=false;VIEWFB=null;VIEWIN=true;renderPanel();panel.scrollTop=0;sheet.classList.remove('min')};
+const instCard=()=>{if(isSA()||innerWidth>=860||localStorage.getItem('lv-inst'))return'';
+ return `<div class="inst"><img src="icon-192.png" alt=""><span><b>Ten BusLeón en tu móvil</b><small>Como una app, sin descargar nada</small></span>${DEFI?'<button class="ib" data-go="inst">Instalar</button>':'<button class="ib" data-go="instg">Cómo</button>'}<button class="ix" data-go="instx" aria-label="Cerrar">×</button></div>`};
+const instPanel=()=>{const ios=isIOS(),and=/android/i.test(navigator.userAgent),crios=/crios|fxios|edgios/i.test(navigator.userAgent);
+ const A=`<div class="ig${and?' me':''}"><h3>Android${and?'<em>Tu móvil</em>':''}</h3><ol><li>Abre <b>www.busleon.es</b> en <b>Chrome</b>.</li><li>Toca el menú <span class="k"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></span> arriba a la derecha.</li><li>Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.</li><li>Toca <b>Instalar</b>. Te aparecerá el icono de BusLeón.</li></ol></div>`;
+ const I=`<div class="ig${ios?' me':''}"><h3>iPhone${ios?'<em>Tu móvil</em>':''}</h3><ol><li>Abre <b>www.busleon.es</b> en <b>Safari</b>${crios?' (o sigue en este navegador)':''}.</li><li>Toca <b>Compartir</b> <span class="k"><svg viewBox="0 0 24 24"><path d="M16 5l-1.4 1.4-1.6-1.6V16h-2V4.8L9.4 6.4 8 5l4-4 4 4zm4 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z"/></svg></span> ${crios?'arriba a la derecha':'abajo en el centro'}.</li><li>Baja y elige <b>Añadir a pantalla de inicio</b> <span class="k"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></span>.</li><li>Toca <b>Añadir</b>. Te aparecerá el icono de BusLeón.</li></ol><small>Si no ves la opción, abre la web en Safari: funciona en todos los iPhone.</small></div>`;
+ return `<div class="ph"><h2><button class="back" data-go="instback" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>Instalar BusLeón</h2><p>Pon BusLeón en la pantalla de tu móvil y ábrela como una app más. Es gratis, no ocupa casi nada y no hace falta tienda.</p></div>
+ <div class="ipros"><span>Icono en tu pantalla</span><span>Pantalla completa</span><span>Abre al instante</span></div>
+ ${DEFI?'<button class="inow" data-go="inst">Instalar ahora</button>':''}${ios?I+A:A+I}<div style="height:16px"></div>`};
 let VIEWFB=null;
 const fbOpen=()=>{const c=sel.stop&&STOPS[sel.stop]?'Parada '+STOPS[sel.stop].n:sel.line&&LM[sel.line]?'Línea '+sel.line+' · '+lname(LM[sel.line]):'';VIEWFB={t:c?'Horario mal':'',c,sent:0,back:{...sel}};renderFb();panel.scrollTop=0;sheet.classList.remove('min')};
 const FBT=['Horario mal','Parada o recorrido','La app falla','Una idea'];
@@ -454,7 +465,7 @@ const nearRow=()=>{if(!ME)return `<button class="dirc" data-go="locme" style="ma
  const ns=Object.values(STOPS).map(s=>({s,d:Math.hypot(s.p[0]-ME.p[0],s.p[1]-ME.p[1])})).filter(x=>x.d<800).sort((a,b)=>a.d-b.d).slice(0,3);
  if(!ns.length)return `<p class="note" style="padding:10px 18px 0">No hay paradas a menos de 800 m de tu ubicación.</p>`;
  return `<div class="sub">Cerca de ti</div>`+ns.map(({s,d})=>{const rows=live?stopRows(s.k).slice(0,4):[];return `<button class="nst" data-stop="${esc(s.k)}"><div class="nh"><b>${esc(s.n)}</b><small>${fmtM(d*WF)} · ${Math.max(1,Math.round(d*WF/WALK/60))} min a pie</small></div><div class="na">${rows.length?rows.map(r=>`<span>${pill(r.l)}${r.w<60?'llegando':fm(r.w)}</span>`).join(''):`<em>Ahora no pasan autobuses</em>`}</div></button>`}).join('')};
-const renderPanel=()=>{let h="";if(VIEWFB){renderFb();return}if(VIEWWX){panel.innerHTML=wxPanel();return}
+const renderPanel=()=>{let h="";if(VIEWIN){panel.innerHTML=instPanel();return}if(VIEWFB){renderFb();return}if(VIEWWX){panel.innerHTML=wxPanel();return}
  if(q){const qq=q.toLowerCase(),ls=L.filter(l=>(l.id+' '+lname(l)+' '+l.title).toLowerCase().includes(qq)),ss=Object.values(STOPS).filter(s=>s.n.toLowerCase().includes(qq)).slice(0,40),pp=(SR=findPlaces(q)).filter(p=>p.t!=='Parada de bus').slice(0,8);
   h=`<div class="ph"><h2>Resultados</h2><p>${ls.length} líneas · ${ss.length} paradas · ${pp.length} sitios</p></div><div class="list">`+ls.map(l=>`<button class="item" data-line="${l.id}">${pill(l)}<span class="t"><b>${esc(lname(l))}</b><small>Línea ${l.id}</small></span></button>`).join('')+ss.map(s=>`<button class="item" data-stop="${esc(s.k)}"><span class="pill" style="background:var(--mut)">P</span><span class="t"><b>${esc(s.n)}</b><small>${[...new Set(s.refs.map(r=>'Línea '+r.l.id))].join(' · ')}</small></span></button>`).join('')+(pp.length?`<div class="sub">Cómo llegar a…</div>`+pp.map(p=>`<button class="item" data-go="place" data-i="${SR.indexOf(p)}"><span class="pill" style="background:var(--soft);color:var(--mut)">${IC.pin.replace('<svg','<svg class="ic"')}</span><span class="t"><b>${esc(p.n)}</b><small>${subT(p)}</small></span></button>`).join(''):'')+(ls.length+ss.length+pp.length?'':`<p class="note">No encuentro ninguna línea, parada o sitio con ese nombre.</p>`)+`</div>`}
  else if(sel.stop){const S=STOPS[sel.stop],rows=stopRows(sel.stop);
@@ -488,7 +499,7 @@ const fitPts=P=>{const r=rect(),wide=r.width>=860,xs=P.map(p=>p[0]),ys=P.map(p=>
  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
  const top=150,shH=wide?0:sheet.classList.contains('tall')?r.height*.62:sheet.classList.contains('min')?118:sheet.classList.contains('full')?r.height*.42:r.height*.42,aw=wide?r.width-430:r.width,ah=wide?r.height:Math.max(160,r.height-shH-top-10);let m=Math.max((x1-x0)/aw,(y1-y0)/ah);
  const cx=(x0+x1)/2,cy=(y0+y1)/2;const W=r.width*m,H=r.height*m;vb=[wide?cx-(430+aw/2)*m:cx-W/2,wide?cy-H/2:cy-(top+ah/2)*m,W,H]};
-const pick=t=>{const e=t.closest('[data-bus],[data-stop],[data-line],[data-go]');if(!e)return false;const d=e.dataset;if(d.go!=='wx'&&d.go!=='wxp')VIEWWX=false;if(!/^fb/.test(d.go||''))VIEWFB=null;
+const pick=t=>{const e=t.closest('[data-bus],[data-stop],[data-line],[data-go]');if(!e)return false;const d=e.dataset;if(d.go!=='wx'&&d.go!=='wxp')VIEWWX=false;if(!/^fb/.test(d.go||''))VIEWFB=null;if(!/^inst/.test(d.go||''))VIEWIN=false;
  if(d.go&&planPick(e))return true;
  if(d.go==='plan'){startPlan(ME?{n:'Tu ubicación',p:ME.p,me:1}:null,null);return true}
  if(d.go==='locme'){locate();return true}
@@ -496,8 +507,10 @@ const pick=t=>{const e=t.closest('[data-bus],[data-stop],[data-line],[data-go]')
  if(d.go==='fbt'){VIEWFB.t=d.k;panel.querySelectorAll('.ty button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===d.k));return true}
  if(d.go==='fbs'){fbSend();return true}
  if(d.go==='fbx'){VIEWFB=null;PLAST='';renderPanel();return true}
+ if(d.go==='instg'){instOpen();return true}
+ if(d.go==='instback'){VIEWIN=false;PLAST='';renderPanel();panel.scrollTop=0;return true}
  if(d.go==='instx'){localStorage.setItem('lv-inst','1');renderPanel();return true}
- if(d.go==='inst'){if(DEFI){DEFI.prompt();DEFI.userChoice.finally(()=>{DEFI=null;renderPanel()})}return true}
+ if(d.go==='inst'){if(DEFI){DEFI.prompt();DEFI.userChoice.finally(()=>{DEFI=null;renderPanel()})}else instOpen();return true}
  if(d.go==='wxp'){sel={line:null,bus:null,stop:null,dir:0};q='';if(PL.active){PL.active=false;PL.opts=null;drawPlan()}VIEWWX=true;panel.innerHTML=wxPanel();sheet.classList.remove('min');return true}
  if(d.go==='wx'){if(d.k==='auto'){WXM=false;applyWx(WXA.k)}else{WXM=true;applyWx(d.k)}panel.innerHTML=wxPanel();return true}
  if(d.go==='from'||d.go==='to'){const S=STOPS[sel.stop];const v={n:S.n,p:S.p};startPlan(d.go==='from'?v:null,d.go==='to'?v:null);return true}
@@ -740,7 +753,7 @@ const initVoice=()=>{try{if(window.claude&&window.claude.use)window.claude.use('
  try{if(!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}};
 const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT();initMap();redraw();drawRoutes();drawBuses();renderChips();renderPanel();setStatus();initVoice();{const wb=document.getElementById('wxb');wb.dataset.go='wxp';wb.onclick=()=>pick(wb);}applyWx('ok');loadWx();
  panel.addEventListener('click',e=>pick(e.target));chips.addEventListener('click',e=>pick(e.target));
- const qi=document.getElementById('q');let qT=0;const qGo=()=>{VIEWWX=false;VIEWFB=null;q=qi.value.trim();document.getElementById('qx').hidden=!q;renderPanel();panel.scrollTop=0};qi.addEventListener('input',()=>{document.getElementById('qx').hidden=!qi.value;sheet.classList.remove('min');clearTimeout(qT);qT=setTimeout(qGo,qi.value.length<3?60:160)});
+ const qi=document.getElementById('q');let qT=0;const qGo=()=>{VIEWWX=false;VIEWFB=null;VIEWIN=false;q=qi.value.trim();document.getElementById('qx').hidden=!q;renderPanel();panel.scrollTop=0};qi.addEventListener('input',()=>{document.getElementById('qx').hidden=!qi.value;sheet.classList.remove('min');clearTimeout(qT);qT=setTimeout(qGo,qi.value.length<3?60:160)});
  qi.addEventListener('focus',()=>{if(innerWidth<860){sheet.classList.remove('min','tall');sheet.classList.add('full')}});qi.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qT);qGo();qi.blur()}});
  qi.addEventListener('blur',()=>{if(innerWidth<860&&!qi.value.trim())setTimeout(()=>{if(document.activeElement!==qi&&!q)sheet.classList.remove('full')},150)});
  document.getElementById('qx').onclick=()=>{clearTimeout(qT);q="";qi.value="";document.getElementById('qx').hidden=true;sheet.classList.remove('full');renderPanel()};
@@ -765,13 +778,12 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
  svg.addEventListener('wheel',e=>{e.preventDefault();const r=rect();zoom(e.deltaY>0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top,1)},{passive:false});
  document.getElementById('zin').onclick=()=>zoom(1/1.4);document.getElementById('zout').onclick=()=>zoom(1.4);
  document.getElementById('zme').innerHTML=IC.loc;document.getElementById('zme').onclick=locate;document.getElementById('zfit').onclick=()=>{vb=FIT();follow=false;redraw()};
- const sp=v=>{mul=v;document.getElementById('v1').setAttribute('aria-pressed',v===1);document.getElementById('v10').setAttribute('aria-pressed',v===10);setStatus()};
- document.getElementById('v1').onclick=()=>sp(1);document.getElementById('v10').onclick=()=>sp(10);
+ {const ib=document.getElementById('instb');ib.hidden=isSA();ib.onclick=instOpen;addEventListener('appinstalled',()=>{ib.hidden=true;VIEWIN=false;renderPanel()})}
  const ro=new ResizeObserver(()=>redraw());ro.observe(svg);
  let last=performance.now(),acc=0;
  const tick=now=>{const dt=Math.min(.5,(now-last)/1000);last=now;T+=dt*mul;if(!demo&&mul===1&&Math.abs(T-nowS())>2)T=nowS();
   if(refreshB())drawBuses();if(follow&&sel.bus&&!BI[sel.bus]){follow=false;sel.bus=null}
-  MBT+=dt;if(MBT>=.2||mul!==1){MBT=0;if(follow&&sel.bus){center(st(BI[sel.bus],T).p);setVB()}moveBuses()}acc+=dt;if(acc>1){acc=0;if(!demo&&mul===1){const nd=dayType(new Date());if(nd!==DAY){DAY=nd;refreshB.k=null;refreshB();drawBuses()}}setStatus();if(!PL.active&&!VIEWWX&&!VIEWFB&&Date.now()>PBUSY)renderPanel()}requestAnimationFrame(tick)};
+  MBT+=dt;if(MBT>=.2||mul!==1){MBT=0;if(follow&&sel.bus){center(st(BI[sel.bus],T).p);setVB()}moveBuses()}acc+=dt;if(acc>1){acc=0;if(!demo&&mul===1){const nd=dayType(new Date());if(nd!==DAY){DAY=nd;refreshB.k=null;refreshB();drawBuses()}}setStatus();if(!PL.active&&!VIEWWX&&!VIEWFB&&!VIEWIN&&Date.now()>PBUSY)renderPanel()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick)};
 const zoom=(f,cx,cy,quick)=>{const r=rect(),m=mpp();cx=cx??r.width/2;cy=cy??r.height/2;
  const ox=vb[0]+(cx-(r.width-vb[2]/m)/2)*m,oy=vb[1]+(cy-(r.height-vb[3]/m)/2)*m,nw=Math.min(30000,Math.max(250,vb[2]*f)),k=nw/vb[2];

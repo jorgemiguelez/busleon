@@ -346,26 +346,31 @@ const fm=s=>{const m=Math.round(s/60);return m<1?"Llegando":m>=60?hhmm(T+s):m+" 
 const hhmm=s=>{s=((s%86400)+86400)%86400;return String(Math.floor(s/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")};
 const short=n=>n.replace(/\s*\(.*?\)\s*/g,' ').trim();
 /* geometry */
-const mkDir=(path,stops,name,to,f=1)=>{const cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+const mkDir=(path,stops,name,to,f=1,o=null)=>{const cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
  const len=cum.at(-1);// cada parada se busca hacia delante en el recorrido (en las circulares la ida y la vuelta pasan por las mismas calles)
  let s0=1;const proj=p=>{let best=1e18,bd=0,bi=s0,first=null;for(let i=s0;i<path.length;i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2)),x=a[0]+t*dx-p[0],y=a[1]+t*dy-p[1],d=x*x+y*y;
   if(d<best){best=d;bd=cum[i-1]+t*Math.sqrt(l2);bi=i}if(d<1600&&!first)first=[i,cum[i-1]+t*Math.sqrt(l2),d];else if(first&&d>=1600&&i>first[0]+1)break}
   if(first){let fi=first[0],fd=first[1],fb=first[2];for(let i=first[0];i<Math.min(path.length,first[0]+6);i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2)),x=a[0]+t*dx-p[0],y=a[1]+t*dy-p[1],d=x*x+y*y;if(d<fb){fb=d;fd=cum[i-1]+t*Math.sqrt(l2);fi=i}}s0=fi;return fd}
   s0=bi;return bd};
- let st=stops.map(([n,x,y])=>({n,p:[x,y],d:proj([x,y])}));let last=-1;st=st.filter(s=>{if(s.d<last-30)return false;last=Math.max(last,s.d);return true});
- const ph=st.map((s,i)=>s.d/(V*f)+i*DW),Tf=len/(V*f)+st.length*DW;
- return{path,cum,len,st,ph,Tf,name,to,f}};
+ let st=stops.map(([n,x,y],i)=>({n,p:[x,y],d:proj([x,y]),o:o?o[i]:null}));let last=-1;st=st.filter(s=>{if(s.d<last-30)return false;last=Math.max(last,s.d);return true});
+ if(o){const T=Math.max(60,st.at(-1).o-st[0].o);f=Math.max(.5,len/(V0*T));st.forEach(s=>s.o-=0)}
+ const dr={path,cum,len,st,name,to,f,off:!!o};phSet(dr);return dr};
+/* horas de paso: con horario oficial por parada (off) se usan sus minutos; si no, velocidad media + parada */
+const phSet=dr=>{const wk=V0/V,st=dr.st;if(dr.off){const o0=st[0].o;dr.ph=st.map(s=>(s.o-o0)*wk);dr.Tf=dr.ph.at(-1)+DW+Math.max(0,dr.len-st.at(-1).d)/(V*dr.f);dr.Tf0=(st.at(-1).o-o0)+DW0+Math.max(0,dr.len-st.at(-1).d)/(V0*dr.f)}
+ else{dr.ph=st.map((s,i)=>s.d/(V*dr.f)+i*DW);dr.Tf=dr.len/(V*dr.f)+st.length*DW}};
 const at=(dr,x)=>{const c=dr.cum;let lo=0,hi=c.length-1;x=Math.max(0,Math.min(dr.len,x));while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=x)lo=m;else hi=m}const a=dr.path[lo],b=dr.path[hi],t=(x-c[lo])/((c[hi]-c[lo])||1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
 const xAt=(dr,t)=>{const ph=dr.ph;let i=-1;for(let k=0;k<ph.length;k++){if(ph[k]<=t)i=k;else break}
- if(i<0)return{x:t*V*dr.f,nx:0};if(t<ph[i]+DW)return{x:dr.st[i].d,nx:i,dw:1};const nd=i+1<dr.st.length?dr.st[i+1].d:dr.len;return{x:Math.min(nd,dr.st[i].d+(t-ph[i]-DW)*V*dr.f),nx:Math.min(i+1,dr.st.length-1),end:i+1>=dr.st.length}};
+ if(i<0)return{x:t*V*dr.f,nx:0};if(t<ph[i]+DW)return{x:dr.st[i].d,nx:i,dw:1};const nd=i+1<dr.st.length?dr.st[i+1].d:dr.len;
+ if(dr.off&&i+1<ph.length){const span=Math.max(1,ph[i+1]-ph[i]-DW);return{x:dr.st[i].d+(nd-dr.st[i].d)*Math.min(1,(t-ph[i]-DW)/span),nx:i+1}}
+ return{x:Math.min(nd,dr.st[i].d+(t-ph[i]-DW)*V*dr.f),nx:Math.min(i+1,dr.st.length-1),end:i+1>=dr.st.length}};
 const build=()=>{
- for(const id of Object.keys(D.lines)){const r=D.lines[id],c=r.colour||'#555',circ=/C$/.test(id)||!!r.circ;
-  let dirs=r.dirs.map(d=>mkDir(d.path,d.stops,d.name,d.to||d.stops.at(-1)?.[0],d.f||1));
+ for(const id of Object.keys(D.lines)){const r=D.lines[id],c=r.colour||'#555',circ=/^\d+C$/.test(id)||!!r.circ;
+  let dirs=r.dirs.map(d=>mkDir(d.path,d.stops,d.name,d.to||d.stops.at(-1)?.[0],d.f||1,d.o));
   if(dirs.length===1&&!circ){const d=r.dirs[0];dirs.push(mkDir([...d.path].reverse(),[...d.stops].reverse(),'',d.from||d.stops[0][0]))}
   const a=short(dirs[0].st[0].n),b=short(dirs[0].st.at(-1).n);
   const title=(r.dirs[0].name||'').replace(/^[^:]*:\s*/,'').replace(/\s*\(.*?\)/g,'');
   r.dirs.forEach((d,k)=>{if(dirs[k])dirs[k].dest=(d.name||'').split(' → ').at(-1).replace(/\s*\(.*?\)/g,'')});if(!dirs[1]?.dest&&dirs[1])dirs[1].dest=title.split(' → ')[0];
-  const l={id,c,tc:lum(c)>.62?'#202124':'#fff',circ,dirs,title};
+  const l={id,ref:r.ref||id,c,tc:lum(c)>.62?'#202124':'#fff',circ,dirs,title};
   l.bus=[];
     L.push(l);LM[id]=l}
  L.sort((a,b)=>a.id.localeCompare(b.id,'es',{numeric:true}));
@@ -392,23 +397,29 @@ const SCHED={
  "13":{wd:[rg('7.15','22.45',30),rg('7.15','22.45',30)],sa:[rg('9.15','22.15',60),rg('9.45','22.45',60)],su:[rg('15.15','22.15',60),rg('15.45','22.45',60)]}};
 SCHED["10"].sa=SCHED["10"].wd;SCHED["10"].su=SCHED["10"].wd;
 /* Metropolitano (Alsa): horarios OFICIALES publicados por los ayuntamientos (San Andrés del Rabanedo 2021, Sariegos ene-2025, Valverde de la Virgen); M3 y M6 estimados */
-const MSRC={M1A:'Horario oficial (Ayto. San Andrés y Valverde)',M1B:'Horario oficial (Ayto. San Andrés)',M1C:'Horario oficial (Ayto. San Andrés)',M2:'Horario oficial (Ayto. San Andrés)',M7:'Horario oficial de octubre a junio (Ayto. San Andrés)',M9:'Horario oficial de octubre a junio (Ayto. San Andrés)',M10:'Horario oficial (Ayto. San Andrés)',M4:'Horario oficial (Ayto. Sariegos, 2025)',M5:'Horario oficial (Ayto. Sariegos, 2025)',M8:'Horario oficial (Ayto. Sariegos, 2025)',M3A:'Horario estimado: no hay horario oficial publicado',M3B:'Horario estimado: no hay horario oficial publicado',M6A:'Horario estimado: no hay horario oficial publicado',M6B:'Horario estimado: no hay horario oficial publicado'};
+const MSRC={"M1A": "Horario oficial de Alsa (dic. 2026)", "M1B": "Horario oficial de Alsa (dic. 2026)", "M1C": "Horario oficial de Alsa (dic. 2026)", "M2": "Horario oficial de Alsa (dic. 2026)", "M3A": "Horario oficial de Alsa (dic. 2026)", "M3B": "Horario oficial de Alsa (dic. 2026)", "M3C": "Horario oficial de Alsa (dic. 2026)", "M3D": "Horario oficial de Alsa (dic. 2026)", "M4": "Horario oficial de Alsa (dic. 2026)", "M5": "Horario oficial de Alsa (dic. 2026)", "M5B": "Horario oficial de Alsa (dic. 2026)", "M6A": "Horario oficial de Alsa (dic. 2026)", "M6B": "Horario oficial de Alsa (dic. 2026)", "M7": "Horario oficial de Alsa (dic. 2026)", "M8": "Horario oficial de Alsa (dic. 2026)", "M9": "Horario oficial de Alsa (dic. 2026)", "M10": "Horario oficial de Alsa (dic. 2026)", "M10B": "Horario oficial de Alsa (dic. 2026)", "M13": "Horario oficial de Alsa (dic. 2026)", "M16": "Horario oficial de Alsa (dic. 2026)"};
 const N0=[[],[]];
 Object.assign(SCHED,{
- "M1A":{wd:[cat(rg('6.15','21.45',30),'22.30'),cat(rg('6.45','22.15',30),'23.00')],sa:[rg('8.00','22.00',120),rg('8.30','22.30',120)],su:[cat(rg('8.30','13.30',60),rg('16.00','22.00',120)),cat(rg('9.00','14.00',60),rg('16.30','22.30',120))]},
- "M1B":{wd:[rg('7.30','22.30',60),rg('8.00','23.00',60)],sa:[rg('7.30','22.30',60),rg('8.00','23.00',60)],su:[rg('15.30','22.30',60),rg('16.00','23.00',60)]},
- "M1C":{wd:[rg('7.00','21.00',60),rg('7.30','21.30',60)],sa:[rg('9.00','21.00',120),rg('9.30','21.30',120)],su:[rg('17.00','21.00',120),rg('17.30','21.30',120)]},
- "M2":{wd:[rg('6.50','21.50',30),rg('7.20','22.20',30)],sa:[rg('9.35','21.35',120),rg('10.05','22.05',120)],su:[rg('15.35','21.35',120),rg('16.05','22.05',120)]},
- "M4":{wd:[rg('9.30','18.30',90),cat('7.15',rg('10.15','19.15',90))],sa:[cat('10.30','13.30'),cat('11.15','14.15')],su:[cat('20.00'),cat('20.45')]},
- "M5":{wd:[cat('6.45','8.00','8.45',rg('10.15','19.15',90),'20.15','20.45','21.45','22.15'),cat('7.30','8.45','9.30',rg('11.00','20.00',90),'21.00','21.30','22.30','23.00')],sa:[cat('7.30','9.00','12.00','15.00','16.30','22.45'),cat('8.15','9.45','12.45','15.45','17.15','23.30')],su:[cat('17.00','18.30','21.30'),cat('17.45','19.15','22.15')]},
- "M7":{wd:[cat('7.15','8.15','9.15','10.15','12.15','13.15','14.15','15.15','16.15','19.15','20.15'),cat('7.50','8.45','9.45','10.45','12.45','13.45','14.45','15.45','16.45','19.45','20.45')],sa:N0,su:N0},
- "M8":{wd:[cat('6.45','7.15','7.45','8.15','8.45',rg('9.45','12.45',60),'13.15','13.45','14.15','14.45',rg('15.45','21.45',60))],sa:[rg('8.45','21.45',60)],su:[rg('17.45','21.45',60)]},
- "M9":{wd:[cat('7.00','7.40','8.20','14.00','14.40','19.00','19.40','20.20'),cat('7.20','8.00','8.40','14.20','15.00','19.20','20.00','20.40')],sa:N0,su:N0},
- "M10":{wd:[rg('6.35','22.35',60),rg('7.05','23.05',60)],sa:[rg('8.35','22.35',120),rg('9.05','23.05',120)],su:[rg('16.35','20.35',120),rg('17.05','21.05',120)]},
- "M3A":{wd:[rg('7.15','22.15',60),rg('7.45','21.45',60)],sa:[rg('9.15','21.15',120),rg('9.45','21.45',120)],su:[rg('15.15','21.15',120),rg('15.45','21.45',120)]},
- "M3B":{wd:[rg('7.45','21.45',60),rg('8.15','22.15',60)],sa:[rg('10.15','20.15',120),rg('10.45','20.45',120)],su:N0},
- "M6A":{wd:[rg('7.15','22.15',60),rg('7.45','22.45',60)],sa:[rg('9.15','21.15',60),rg('9.45','21.45',60)],su:[rg('15.15','21.15',120),rg('15.45','21.45',120)]},
- "M6B":{wd:[rg('7.45','21.45',60),rg('8.15','22.15',60)],sa:[rg('9.45','20.45',120),rg('10.15','21.15',120)],su:N0}});
+ "M1A":{"wd":[[375,405,435,465,495,525,555,585,615,645,675,705,735,765,795,825,855,885,915,945,975,1005,1035,1065,1095,1125,1155,1185,1215,1245,1275,1305,1350],[405,435,465,495,525,555,585,615,645,675,705,735,765,795,825,855,885,915,945,975,1005,1035,1065,1095,1125,1155,1185,1215,1245,1275,1305,1335,1380]],"sa":[[480,600,720,840,960,1080,1200,1320],[510,630,750,870,990,1110,1230,1350]],"su":[[510,570,630,690,750,810,960,1080,1200,1320],[540,600,660,720,780,840,990,1110,1230,1350]]},
+ "M1B":{"wd":[[450,510,570,630,690,750,810,870,930,990,1050,1110,1170,1230,1290,1335],[474.0,482,542,602,662,722,782,842,848.0,902,908.0,962,1022,1082,1142,1202,1262,1322,1367]],"sa":[[450,510,570,630,690,750,810,870,930,990,1050,1110,1170,1230,1290,1350],[482,542,602,662,722,782,842,902,962,1022,1082,1142,1202,1262,1322,1382]],"su":[[930,990,1050,1110,1170,1230,1290,1350],[962,1022,1082,1142,1202,1262,1322,1382]]},
+ "M1C":{"wd":[[420,480,540,600,660,720,780,825,840,885,900,960,1020,1080,1140,1200,1260],[450,510,570,630,690,750,810,870,930,990,1050,1110,1170,1230,1290]],"sa":[[540,660,780,900,1020,1140,1260],[570,690,810,930,1050,1170,1290]],"su":[[1020,1140,1260],[1050,1170,1290]]},
+ "M2":{"wd":[[410,440,470,500,530,560,590,620,650,680,710,740,770,800,830,860,890,920,950,980,1010,1040,1070,1100,1130,1160,1190,1220,1250,1280,1310],[440,470,500,530,560,590,620,650,680,710,740,770,800,830,860,890,920,950,980,1010,1040,1070,1100,1130,1160,1190,1220,1250,1280,1310,1340]],"sa":[[575,695,815,935,1055,1175,1295],[605,725,845,965,1085,1205,1325]],"su":[[935,1055,1175,1295],[965,1085,1205,1325]]},
+ "M3A":{"wd":[[375,495,615,735,855,975,1095,1215,1335],[405,525,645,765,885,1005,1125,1245,1365]],"sa":[[495,555,675,735,855,975,1095,1155,1275,1335],[525,585,705,765,885,1005,1125,1185,1305,1365]],"su":[[915,975,1095,1155,1275,1335],[945,1005,1125,1185,1305,1365]]},
+ "M3B":{"wd":[[435,555,675,795,915,1035,1155,1275],[465,583,703,825,943,1063,1185,1303]],"sa":[[615,795,1035,1215],[645,825,1065,1243]],"su":[[1035,1215],[1065,1243]]},
+ "M3C":{"wd":[[405,585,705,825,885,1005,1065,1125,1245],[435,615,735,855,915,1035,1095,1155,1275]],"sa":[[405,525,645,765],[435,555,675,795]],"su":[[945,1005,1125,1185,1245],[975,1035,1155,1215,1275]]},
+ "M3D":{"wd":[[465.0,525,645.0,765,945,1185,1305.0],[490.0,555,670.0,795,975,1215,1330.0]],"sa":[[465.0,585,705.0,825],[490.0,615,730.0,855]],"su":[[885.0,1065,1305],[910.0,1095,1335]]},
+ "M4":{"wd":[[570,660,750,840,930,1020,1110],[420.0,615,705,795,885,975,1065,1155]],"sa":[[630,810],[675,855]],"su":[[1200],[1245]]},
+ "M5":{"wd":[[405,480,525,885,1215,1245,1305,1335],[450,525,570,930,1260,1290,1350,1380]],"sa":[[450,540,900,990,1365],[495,585,945,1035,1410]],"su":[[1020,1110,1290],[1065,1155,1335]]},
+ "M5B":{"wd":[[615,705,795,975,1065,1155],[660,750,840,1020,1110,1200]],"sa":[[720],[765]],"su":[[],[]]},
+ "M6A":{"wd":[[375,495,615,735,855,975,1095,1215,1335],[405,525,645,765,885,1005,1125,1245,1365]],"sa":[[495,615,735,855,975,1095,1215,1335],[525,645,765,885,1005,1125,1245,1365]],"su":[[975,1095,1215,1335],[1005,1125,1245,1365]]},
+ "M6B":{"wd":[[435,555,675,795,915,1035,1155,1275],[465,585,705,825,945,1065,1185,1305]],"sa":[[555,675,795,1035,1155,1275],[585,705,825,1065,1185,1305]],"su":[[915,1035,1155,1275],[945,1065,1185,1305]]},
+ "M7":{"wd":[[435,495,555,615,735,795,855,915,975,1155,1215],[470.0,525,585,645,765,825,885,945,1005,1185,1245]],"sa":[[],[]],"su":[[],[]]},
+ "M8":{"wd":[[405,435,465,495,525,585,645,705,765,795,825,855,885,945,1005,1065,1125,1185,1245,1305],[435,465,495,525,555,615,675,735,795,825,855,885,915,975,1035,1095,1155,1215,1275,1335]],"sa":[[525,585,645,705,765,825,885,945,1005,1065,1125,1185,1245,1305],[555,615,675,735,795,855,915,975,1035,1095,1155,1215,1275,1335]],"su":[[1065,1125,1185,1245,1305],[1095,1155,1215,1275,1335]]},
+ "M9":{"wd":[[420,460,500,840,880,920,1080,1120],[440,480,520,860,900,940,1100,1140]],"sa":[[],[]],"su":[[],[]]},
+ "M10":{"wd":[[395.0,515.0,575,755,815.0,935,995.0,1175,1235.0],[412.0,532.0,600,780,832.0,960,1012.0,1200,1252.0]],"sa":[[515.0,875.0,995.0,1235.0],[532.0,892.0,1012.0,1252.0]],"su":[[995.0,1235.0],[1012.0,1252.0]]},
+ "M10B":{"wd":[[455,635,695,875,1055,1115,1295,1355],[485,665,725,905,1085,1145,1325,1385]],"sa":[[635.0,755.0,1115.0,1355.0],[665.0,785.0,1145.0,1385.0]],"su":[[1115.0],[1145.0]]},
+ "M13":{"wd":[[590,765,1035.0,1170.0],[445.0,620,795,1055.0]],"sa":[[],[]],"su":[[],[]]},
+ "M16":{"wd":[[375,540,780,960,1170],[420,585,825,1005,1215]],"sa":[[],[]],"su":[[],[]]}});
 /* Festivos (en festivo los buses usan el horario de domingos y festivos): Castilla y León 2026 (Decreto 9/2025) y 2027 (Decreto 7/2026) + locales de León (San Juan 24-jun, San Froilán 5-oct) */
 const FEST=new Set(['2026-01-01','2026-01-06','2026-04-02','2026-04-03','2026-04-23','2026-05-01','2026-06-24','2026-08-15','2026-10-05','2026-10-12','2026-11-02','2026-12-07','2026-12-08','2026-12-25','2027-01-01','2027-01-06','2027-03-25','2027-03-26','2027-04-23','2027-05-01','2027-06-24','2027-08-16','2027-10-05','2027-10-12','2027-11-01','2027-12-06','2027-12-08','2027-12-25']);
 const isFest=d=>FEST.has(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
@@ -470,7 +481,7 @@ let RC=null,MBT=0,PBUSY=0,PNODE=null,PLAST='';const rect=()=>RC||(RC=svg.getBoun
 const mpp=()=>{const r=rect();return r.width&&r.height?Math.max(vb[2]/r.width,vb[3]/r.height):8};
 const wz=(w,m)=>m>6?w[0]:m>2.2?w[0]+(w[1]-w[0])*(6-m)/3.8:m>.7?w[1]+(w[2]-w[1])*(2.2-m)/1.5:w[2];
 const pr=(la,lo)=>{const[A,O,KX,KY]=D.proj;return[(lo-O)*KX,(A-la)*KY]};
-const BIGC=[-9000,-11000,16500,16500],BNDS={city:[-3000,-4500,13000,12500],metro:[-9000,-11500,17000,17200]};
+const BIGC=[-9000,-11000,16500,16500],BNDS={city:[-3000,-4500,13000,12500],metro:[-9000,-15000,17000,17200]};
 function clampVB(){const r=rect();if(!r.width||!r.height||!vb||vb.some(isNaN))return;const B=D.bnd||(MAPM==='city'&&ULAY.length?BIGC:BNDS[MAPM])||BNDS.city,bw=B[2]-B[0],bh=B[3]-B[1];
  const wide=r.width>=860,Lo=wide?432:0,Bo=wide?0:Math.min(r.height*.6,sheet.getBoundingClientRect().height||0),uw=r.width-Lo,uh=r.height-Bo;
  let m=Math.max(vb[2]/r.width,vb[3]/r.height);const mx=MAPM==='metro'?Math.max(Math.min(bw/uw,bh/uh),Math.min(Math.max(bw/uw,bh/uh)*.96,35)):Math.min(bw/uw,bh/uh);let cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;
@@ -556,7 +567,7 @@ const rTog=()=>{const i=rSaved();if(i>=0){RTS.splice(i,1);rStore();toast('<small
 const rList=()=>RTS.map((r,i)=>[r,i]).filter(([r])=>r.m===MAPM);
 const rItem=([r,i])=>`<button class="item rt" data-go="route" data-i="${i}"><span class="ri">${IC.dir}</span><span class="t"><b>${esc(short(rLab(r.o)))}<i class="ra">→</i>${esc(short(rLab(r.d)))}</b><small>${r.ls.length?r.ls.map(id=>{const l=lineById(id);return l?pill(l):''}).join(''):'Solo a pie'}${r.min?`<em>unos ${r.min} min</em>`:''}</small></span><span class="rch" aria-hidden="true">›</span></button>`;
 const routesRow=()=>{const R=rList();return R.length?`<div class="sub">Tus rutas</div><div class="list rts">${R.map(rItem).join('')}</div>`:''};
-const pill=(l,c='')=>`<span class="pill ${c}" style="background:${l.c};color:${l.tc}">${l.id}</span>`;
+const pill=(l,c='')=>`<span class="pill ${c}" style="background:${l.c};color:${l.tc}">${l.ref||l.id}</span>`;
 
 // Modelo de ocupación aproximado: 4,67 M viajeros en 2024 (dato público), reparto por servicio de cada línea,
 // L1 y L6 las más usadas, curva horaria típica y carga máxima a mitad de recorrido. No son datos de Alsa.
@@ -665,7 +676,7 @@ const renderPanel=()=>{let h="";if(VIEWIN){panel.innerHTML=instPanel();return}if
 // Tiempo: estimación basada en estudios de transporte (lluvia: +5-10 % de tiempo de viaje, más viajeros y más tiempo en paradas).
 const WXT={ok:{n:'Despejado',i:'<svg class="wxi" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',sp:1,dw:1,px:1},rain:{n:'Lluvia',i:'<svg class="wxi" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 6a3.5 3.5 0 0 1 .5 6.97"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',sp:.93,dw:1.2,px:1.12},heavy:{n:'Lluvia fuerte',i:'<svg class="wxi" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 6a3.5 3.5 0 0 1 .5 6.97"/><path d="M13 13l-3 4.5h4l-3 4.5"/></svg>',sp:.86,dw:1.35,px:1.2},fog:{n:'Niebla',i:'<svg class="wxi" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="M7 12a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 3.5a3.5 3.5 0 0 1 .5 6.97"/><path d="M3 15h18M5 18.5h14M8 22h8"/></svg>',sp:.88,dw:1.05,px:1.05},snow:{n:'Nieve o hielo',i:'<svg class="wxi" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>',sp:.72,dw:1.35,px:1.18},cold:{n:'Mucho frío',i:'<svg class="wxi" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="M14 14.76V4a2 2 0 0 0-4 0v10.76a4 4 0 1 0 4 0z"/><path d="M12 10v7"/></svg>',sp:.97,dw:1.1,px:1.08}};
 let WX='ok',WXA=null,WXM=false,VIEWWX=false;
-const applyWx=k=>{WX=k;const w=WXT[k];V=V0*w.sp;DW=DW0*w.dw;for(const l of L)for(const dr of l.dirs){dr.ph=dr.st.map((s,i)=>s.d/(V*dr.f)+i*DW);dr.Tf=dr.len/(V*dr.f)+dr.st.length*DW;if(dr.Tf0==null)dr.Tf0=dr.len/(V0*dr.f)+dr.st.length*DW0}
+const applyWx=k=>{WX=k;const w=WXT[k];V=V0*w.sp;DW=DW0*w.dw;for(const l of L)for(const dr of l.dirs){phSet(dr);if(dr.Tf0==null)dr.Tf0=dr.len/(V0*dr.f)+dr.st.length*DW0}
  paxModel.m=null;effDep.m={};succOf.m={};refreshB.k=null;refreshB();drawBuses();setStatus();if(!PL.active)renderPanel();else if(PL.o&&PL.d){runPlan();renderRes()}};
 const wxCard=()=>{if(!L.length)return'';const w=WXT[WX],d=wxDelay(LM['1']||L[0]),tp=WXA&&WXA.t!=null?' · '+Math.round(WXA.t)+' °C':'';
  const ef=WX==='ok'?'Los autobuses van a su hora':'Los autobuses llegan unos '+Math.max(1,d)+' min más tarde',src=WXA&&!WXM?'Automático, según el tiempo real de León':'Elige el tiempo que hace y ajustamos las llegadas';
@@ -781,13 +792,13 @@ const nextBus=(l,j,i,t)=>{const a=arrAt(l,j,i,t);return a.length?a[0].w:1e9};
 /* Planificador: líneas de ciudad + líneas de pueblos que pasan por León (solo en el mapa de ciudad) */
 let XL=[],XLk=null;
 const xLines=()=>{if(MAPM!=='city'||!DCACHE.metro)return[];if(XLk===WX&&XL.length)return XL;XLk=WX;XL=[];const Dm=DCACHE.metro;
- for(const id of Object.keys(Dm.lines)){if(!SCHED[id])continue;const r=Dm.lines[id],c=r.colour||'#555',circ=/C$/.test(id)||!!r.circ;
-  const dirs=r.dirs.map(d=>mkDir(d.path,d.stops,d.name,d.to||d.stops.at(-1)?.[0],d.f||1));
+ for(const id of Object.keys(Dm.lines)){if(!SCHED[id])continue;const r=Dm.lines[id],c=r.colour||'#555',circ=/^\d+C$/.test(id)||!!r.circ;
+  const dirs=r.dirs.map(d=>mkDir(d.path,d.stops,d.name,d.to||d.stops.at(-1)?.[0],d.f||1,d.o));
   if(dirs.length===1&&!circ){const d=r.dirs[0];dirs.push(mkDir([...d.path].reverse(),[...d.stops].reverse(),'',d.from||d.stops[0][0],d.f||1))}
   const title=(r.dirs[0].name||'').replace(/^[^:]*:\s*/,'').replace(/\s*\(.*?\)/g,'');
   r.dirs.forEach((d,k)=>{if(dirs[k])dirs[k].dest=(d.name||'').split(' → ').at(-1).replace(/\s*\(.*?\)/g,'')});if(!dirs[1]?.dest&&dirs[1])dirs[1].dest=title.split(' → ')[0];
-  for(const dr of dirs){dr.Tf0=dr.len/(V0*dr.f)+dr.st.length*DW0;dr.st.forEach(s=>s.k='M|'+s.n+'|'+Math.round(s.p[0]/60)+','+Math.round(s.p[1]/60))}
-  XL.push({id,c,tc:lum(c)>.62?'#202124':'#fff',circ,dirs,title,x:1,bus:[]})}
+  for(const dr of dirs){if(!dr.off)dr.Tf0=dr.len/(V0*dr.f)+dr.st.length*DW0;dr.st.forEach(s=>s.k='M|'+s.n+'|'+Math.round(s.p[0]/60)+','+Math.round(s.p[1]/60))}
+  XL.push({id,ref:r.ref||id,c,tc:lum(c)>.62?'#202124':'#fff',circ,dirs,title,x:1,bus:[]})}
  return XL};
 const lineById=id=>LM[id]||xLines().find(l=>l.id===id);
 const PLN=()=>MAPM==='city'?L.concat(xLines()):L;

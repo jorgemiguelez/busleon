@@ -448,8 +448,10 @@ const predOf=(l,j,dp)=>{const key=l.id+'|'+DAY;let M=predOf.m[key];
    for(const d of deps(l,jj)){let pick=null;for(const x of arr){if(x.used||x.a<d-1800)continue;if(x.a<=d+600){pick=x;break}}if(pick){pick.used=true;M[jj+'|'+d]=pick.dq}else M[jj+'|'+d]=null}}
   predOf.m[key]=M}
  const r=M[j+'|'+dp];return r===undefined?null:r};predOf.m={};
-const effDep=(l,j,dp,depth=0)=>{const k=l.id+j+'|'+dp+DAY+DOW+WX;if(k in effDep.m)return effDep.m[k];const p=predOf(l,j,dp);let e=dp;
- if(p!=null&&depth<60){const jo=l.dirs.length>1?1-j:j;e=Math.max(dp,effDep(l,jo,p,depth+1)+l.dirs[jo].Tf*tr(p));const cap=Math.max(0,...l.dirs.map(d=>d.Tf*1.15-tf0(d)))*1.5+300;e=Math.min(e,dp+cap)}return effDep.m[k]=e};effDep.m={};
+// Las salidas de cabecera van a la hora oficial (como en el horario de Alsa y en Google Maps).
+// Solo con mal tiempo se retrasan: lo que el viaje anterior del mismo bus tardó de más, menos 3 min de margen en cabecera.
+const effDep=(l,j,dp)=>{if(WX==='ok')return dp;const k=l.id+j+'|'+dp+DAY+DOW+WX;if(k in effDep.m)return effDep.m[k];const p=predOf(l,j,dp);let e=dp;
+ if(p!=null){const jo=l.dirs.length>1?1-j:j,dr=l.dirs[jo],extra=(dr.Tf-tf0(dr))*tr(p);e=dp+Math.max(0,Math.min(900,extra-180))}return effDep.m[k]=e};effDep.m={};
 const succOf=(l,j,dp)=>{const k=l.id+j+'|'+dp+DAY;if(k in succOf.m)return succOf.m[k];const jo=l.dirs.length>1?1-j:j;let r=null;for(const dq of deps(l,jo))if(dq>=dp&&predOf(l,jo,dq)===dp){r=dq;break}return succOf.m[k]=r};succOf.m={};
 const durOf=(l,j,dp)=>{const dr=l.dirs[j],T1=dr.Tf*tr(dp),de=effDep(l,j,dp),sq=succOf(l,j,dp);if(sq==null)return T1;const jo=l.dirs.length>1?1-j:j,room=effDep(l,jo,sq)-de;return room<T1?Math.max(room,tf0(dr)*.8):T1};
 const layFrom=(l,j,dp)=>{const p=predOf(l,j,dp);if(p==null)return effDep(l,j,dp)-300;const jo=l.dirs.length>1?1-j:j;return effDep(l,jo,p)+durOf(l,jo,p)};
@@ -713,7 +715,7 @@ const pick=t=>{const e=t.closest('[data-bus],[data-stop],[data-line],[data-go]')
 /* ---- trip planner ---- */
 const WALK=1.25,WF=1.3,MAXW=1200,XFER=350,WPEN=.8;
 // coste para elegir dónde bajarse: cada segundo andando por encima de 2 min pesa un 80 % más que ir sentado en el bus
-const wcost=(fin,m)=>fin+WPEN*Math.max(0,m/WALK-120);
+const wcost=(fin,m)=>fin+WPEN*Math.max(0,m/WALK-120)+.25*m/WALK;
 const wd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*WF;
 /* red peatonal (OpenStreetMap): calles, aceras, sendas */
 let WG=null;const WCELL=120;
@@ -722,22 +724,25 @@ const loadWalk=()=>{if(loadWalk.p)return loadWalk.p;loadWalk.p=fetch('walk.json'
  for(let i=0,k=0;i<e.length;i+=3,k++){const a=e[i],b=e[i+1],l=e[i+2]||1;let q=fill[a]++;to[q]=b;ln[q]=l;ed[q]=k*2;q=fill[b]++;to[q]=a;ln[q]=l;ed[q]=k*2+1}
  const grid=new Map();for(let i=0;i<N;i++){const key=Math.floor(n[2*i]/WCELL)+','+Math.floor(n[2*i+1]/WCELL);(grid.get(key)||grid.set(key,[]).get(key)).push(i)}
  WG={n,N,off:deg,to,ln,ed,g:j.g,grid,snapC:new Map()};if(PL.active&&PL.o&&PL.d){runPlan();renderRes()}}).catch(()=>{loadWalk.p=null});return loadWalk.p};
-const wSnap=p=>{if(!WG)return null;const k=Math.round(p[0])+','+Math.round(p[1]);if(WG.snapC.has(k))return WG.snapC.get(k);const cx=Math.floor(p[0]/WCELL),cy=Math.floor(p[1]/WCELL);let b=-1,bd=1e18;
- for(let r=0;r<=3;r++){for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const c=WG.grid.get((cx+dx)+','+(cy+dy));if(!c)continue;for(const i of c){const d=(WG.n[2*i]-p[0])**2+(WG.n[2*i+1]-p[1])**2;if(d<bd){bd=d;b=i}}}if(b>=0&&r>=1)break}
- const res=b>=0&&bd<350*350?{v:b,d:Math.sqrt(bd)}:null;WG.snapC.set(k,res);return res};
+// el punto se engancha a varios cruces cercanos de la red peatonal (no solo al más cercano, que puede estar al otro lado de una vía o en un enlace de carretera)
+const wSnapK=p=>{if(!WG)return[];const k=Math.round(p[0])+','+Math.round(p[1]);if(WG.snapC.has(k))return WG.snapC.get(k);const cx=Math.floor(p[0]/WCELL),cy=Math.floor(p[1]/WCELL),C=[];
+ for(let r=0;r<=3;r++){for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const c=WG.grid.get((cx+dx)+','+(cy+dy));if(!c)continue;for(const i of c){const d=Math.hypot(WG.n[2*i]-p[0],WG.n[2*i+1]-p[1]);if(d<350)C.push({v:i,d})}}if(C.length>=6&&r>=1)break}
+ C.sort((a,b)=>a.d-b.d);const lim=C.length?Math.max(70,C[0].d*1.6+40):0,res=C.filter((c,i)=>i<6&&c.d<=lim);WG.snapC.set(k,res);return res};
+const wSnap=p=>{const S=wSnapK(p);return S.length?S[0]:null};
 class Heap{constructor(){this.k=[];this.v=[]}push(k,v){const K=this.k,V=this.v;let i=K.length;K.push(k);V.push(v);while(i>0){const p=(i-1)>>1;if(K[p]<=k)break;K[i]=K[p];V[i]=V[p];i=p}K[i]=k;V[i]=v}
  pop(){const K=this.k,V=this.v,top=V[0],lk=K.pop(),lv=V.pop(),n=K.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&K[c+1]<K[c])c++;if(K[c]>=lk)break;K[i]=K[c];V[i]=V[c];i=c}K[i]=lk;V[i]=lv}return top}get size(){return this.v.length}}
-const wDij=(src,lim)=>{const D=new Float32Array(WG.N).fill(Infinity),P=new Int32Array(WG.N).fill(-1),Q=new Int32Array(WG.N).fill(-1),h=new Heap();D[src]=0;h.push(0,src);
+const wDij=(src,lim)=>{const D=new Float32Array(WG.N).fill(Infinity),P=new Int32Array(WG.N).fill(-1),Q=new Int32Array(WG.N).fill(-1),h=new Heap();if(Array.isArray(src)){for(const[v,d]of src)if(d<D[v]){D[v]=d;h.push(d,v)}}else{D[src]=0;h.push(0,src)}
  while(h.size){const u=h.pop(),du=D[u];if(du>lim)break;for(let q=WG.off[u];q<WG.off[u+1];q++){const v=WG.to[q],nd=du+WG.ln[q];if(nd<D[v]){D[v]=nd;P[v]=u;Q[v]=q;h.push(nd,v)}}}return{D,P,Q,src}};
-const wFrom=(p,lim)=>{const s=wSnap(p);if(!s)return null;const t=wDij(s.v,lim);t.sd=s.d;t.p=p;return t};
-const wDist=(T,p)=>{if(!T)return null;const s=wSnap(p);if(!s)return null;const d=T.D[s.v];return d===Infinity?null:d+s.d+T.sd};
+const wFrom=(p,lim)=>{const S=wSnapK(p);if(!S.length)return null;const t=wDij(S.map(s=>[s.v,s.d]),lim);t.sd=0;t.p=p;return t};
+const wBest=(T,p)=>{let b=null,bd=Infinity;for(const s of wSnapK(p)){const d=T.D[s.v]+s.d;if(d<bd){bd=d;b=s}}return b?{v:b.v,d:bd}:null};
+const wDist=(T,p)=>{if(!T)return null;const b=wBest(T,p);return b&&b.d<Infinity?b.d+T.sd:null};
 const edgePts=(q,rev)=>{const k=WG.ed[q]>>1,fw=!(WG.ed[q]&1),g=WG.g[k]||[],a=[];for(let i=0;i<g.length;i+=2)a.push([g[i],g[i+1]]);return fw?a:a.reverse()};
-const wPathT=(T,p)=>{const s=wSnap(p);if(!s||T.D[s.v]===Infinity)return null;const out=[];let v=s.v;out.push([WG.n[2*v],WG.n[2*v+1]]);
- while(v!==T.src){const q=T.Q[v],u=T.P[v];if(q<0||u<0)return null;
+const wPathT=(T,p)=>{const s=wBest(T,p);if(!s||s.d===Infinity)return null;const out=[];let v=s.v;out.push([WG.n[2*v],WG.n[2*v+1]]);
+ while(T.P[v]>=0){const q=T.Q[v],u=T.P[v];if(q<0)return null;
   const g=edgePts(q);for(let i=g.length-1;i>=0;i--)out.push(g[i]);out.push([WG.n[2*u],WG.n[2*u+1]]);v=u}return out.reverse()};
 const WPC=new Map();
 const walkGeom=(a,b)=>{const key=a.map(Math.round)+'|'+b.map(Math.round);if(WPC.has(key))return WPC.get(key);let res=null;
- if(WG){const sa=wSnap(a),sb=wSnap(b);if(sa&&sb){const lim=Math.max(1500,Math.hypot(a[0]-b[0],a[1]-b[1])*2.2);const T=wDij(sa.v,lim);T.sd=sa.d;const P=wPathT(T,b);if(P){let m=sa.d+sb.d+T.D[sb.v];res={pts:[a,...P,b],m}}}}
+ if(WG){const lim=Math.max(1500,Math.hypot(a[0]-b[0],a[1]-b[1])*2.2),T=wFrom(a,lim);if(T){const bb=wBest(T,b),P=wPathT(T,b);if(P&&bb){res={pts:[a,...P,b],m:bb.d}}}}
  WPC.set(key,res);return res};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 let PLACES=[],ENTRIES=[];
@@ -787,8 +792,10 @@ const xLines=()=>{if(MAPM!=='city'||!DCACHE.metro)return[];if(XLk===WX&&XL.lengt
 const lineById=id=>LM[id]||xLines().find(l=>l.id===id);
 const PLN=()=>MAPM==='city'?L.concat(xLines()):L;
 let PG=null;
+// una parada física por posición (dos paradas con el mismo nombre a cada lado de la calle son distintas)
+const nkey=s=>s.nk||(s.nk=s.k+'@'+Math.round(s.p[0]/12)+','+Math.round(s.p[1]/12));
 const pgraph=()=>{const lines=PLN(),key=MAPM+'|'+WX+'|'+lines.length;if(PG&&PG.key===key&&PG.l0===lines[0])return PG;
- const nodes=new Map(),R=[];for(const l of lines)l.dirs.forEach((dr,j)=>{R.push({l,j,dr});for(const s of dr.st)if(!nodes.has(s.k))nodes.set(s.k,{k:s.k,p:s.p,nb:[]})});
+ const nodes=new Map(),R=[];for(const l of lines)l.dirs.forEach((dr,j)=>{R.push({l,j,dr});for(const s of dr.st){const k=nkey(s);if(!nodes.has(k))nodes.set(k,{k,p:s.p,nb:[]})}});
  const A=[...nodes.values()];for(let a=0;a<A.length;a++)for(let b=a+1;b<A.length;b++){const x=wd(A[a].p,A[b].p);if(x<=XFER){A[a].nb.push([A[b],x]);A[b].nb.push([A[a],x])}}
  return PG={key,l0:lines[0],R,nodes,A}};
 // primer bus que pasa por la parada i a partir de t (hora de paso y ritmo de ese viaje)
@@ -799,12 +806,12 @@ const raptor=(o,t0,OW,DW_,ban)=>{const G=pgraph(),out=[];let wl=new Map();
  let bestFin=1e18;
  for(let r=1;r<=3&&wl.size;r++){const bl=new Map();
   for(const{l,j,dr}of G.R){if(ban.has(l.id))continue;let tr=null;const n=dr.st.length;
-   for(let i=0;i<n;i++){const nd=G.nodes.get(dr.st[i].k);
+   for(let i=0;i<n;i++){const nd=G.nodes.get(nkey(dr.st[i]));
     if(tr){const a=tr.a+(dr.ph[i]-dr.ph[tr.i])/tr.kk,c=bl.get(nd);if(!c||a<c.t)bl.set(nd,{t:a,l,j,i0:tr.i,i,dep:tr.a,wait:tr.w,from:tr.from,nd})}
-    const w=wl.get(nd);if(w&&(i<n-1||l.circ)){const nb=nbAt(l,j,i,w.t);if(nb&&nb.a-w.t<=(r===1?10800:2400)){const cur=tr?tr.a+(dr.ph[i]-dr.ph[tr.i])/tr.kk:1e18;if(nb.a<cur-1)tr={i,a:nb.a,kk:nb.kk,w:nb.a-w.t,from:w}}}}
+    const w=wl.get(nd);if(w&&(i<n-1||l.circ)){const nb=nbAt(l,j,i,w.t);if(nb&&nb.a-w.t<=(r===1?10800:2400)){const cur=tr?tr.a+(dr.ph[i]-dr.ph[tr.i])/tr.kk:1e18;if(nb.a<cur-1||(nb.a<cur+45&&w.m<tr.from.m-20))tr={i,a:nb.a,kk:nb.kk,w:nb.a-w.t,from:w}}}}
    // circulares: se puede seguir en el autobús al dar la vuelta (siguiente vuelta de la línea)
    if(l.circ&&tr&&tr.i>0){const tEnd=tr.a+(dr.Tf-dr.ph[tr.i])/tr.kk,nb0=nbAt(l,j,0,tEnd);if(nb0&&nb0.a-tEnd<1800){const aL=tr.a+(dr.ph[n-1]-dr.ph[tr.i])/tr.kk;
-    for(let i=0;i<tr.i;i++){const nd=G.nodes.get(dr.st[i].k),a=nb0.a+dr.ph[i]/nb0.kk,c=bl.get(nd);if(!c||a<c.t)bl.set(nd,{t:a,l,j,i0:tr.i,i,dep:tr.a,wait:tr.w,from:tr.from,nd,wrap:{aL,d2:nb0.a,w2:nb0.a-aL}})}}}}
+    for(let i=0;i<tr.i;i++){const nd=G.nodes.get(nkey(dr.st[i])),a=nb0.a+dr.ph[i]/nb0.kk,c=bl.get(nd);if(!c||a<c.t)bl.set(nd,{t:a,l,j,i0:tr.i,i,dep:tr.a,wait:tr.w,from:tr.from,nd,wrap:{aL,d2:nb0.a,w2:nb0.a-aL}})}}}}
   let best=null;for(const[nd,b]of bl){const dm=DW_.get(nd);if(dm==null)continue;const fin=b.t+dm/WALK,c=wcost(fin,dm);if(!best||c<best.c)best={fin,b,dm,c}}
   if(best&&best.fin<bestFin-120){bestFin=best.fin;const legs=[{w:1,a:best.b.nd.p,b:o.d.p,m:best.dm,t0:best.b.t,t1:best.fin}];let cur=best.b,walk=best.dm,nbus=0;
    while(cur){const dr=cur.l.dirs[cur.j];nbus++;if(cur.wrap){const W=cur.wrap,n=dr.st.length;legs.unshift({l:cur.l,j:cur.j,i:cur.i0,k:n-1,wait:cur.wait,dep:cur.dep,arr:W.aL},{w:1,a:dr.st[n-1].p,b:dr.st[n-1].p,m:0,t0:W.aL,t1:W.aL},{l:cur.l,j:cur.j,i:0,k:cur.i,wait:W.w2,dep:W.d2,arr:cur.t,cont:1})}else legs.unshift({l:cur.l,j:cur.j,i:cur.i0,k:cur.i,wait:cur.wait,dep:cur.dep,arr:cur.t});const w=cur.from;walk+=w.m;
@@ -823,8 +830,8 @@ const plan=(o,d,t0)=>{const opts=[],Ot=WG?wFrom(o.p,MAXW+400):null,Dt=WG?wFrom(d
  const add=x=>{const s=sig(x),c=seen.get(s);if(c&&c.arr<=x.arr)return;if(c)all.splice(all.indexOf(c),1);seen.set(s,x);all.push(x)};
  // 1) directo con cada línea (la mejor parada para subir y bajar)
  for(const{l,j,dr}of G.R){const n=dr.st.length;let bestL=null;
-  for(let i=0;i<n;i++){const nd=G.nodes.get(dr.st[i].k),m=OW.get(nd);if(m==null)continue;const tb=t0+m/WALK,nb=nbAt(l,j,i,tb);if(!nb||nb.a-tb>10800)continue;
-   for(let k=i+1;k<n;k++){const n2=G.nodes.get(dr.st[k].k),dm=DWm.get(n2);if(dm==null)continue;const arr=nb.a+(dr.ph[k]-dr.ph[i])/nb.kk,fin=arr+dm/WALK;
+  for(let i=0;i<n;i++){const nd=G.nodes.get(nkey(dr.st[i])),m=OW.get(nd);if(m==null)continue;const tb=t0+m/WALK,nb=nbAt(l,j,i,tb);if(!nb||nb.a-tb>10800)continue;
+   for(let k=i+1;k<n;k++){const n2=G.nodes.get(nkey(dr.st[k])),dm=DWm.get(n2);if(dm==null)continue;const arr=nb.a+(dr.ph[k]-dr.ph[i])/nb.kk,fin=arr+dm/WALK;
     if(!bestL||wcost(fin,m+dm)<bestL.c)bestL={c:wcost(fin,m+dm),legs:[{w:1,a:o.p,b:dr.st[i].p,m,t0,t1:tb},{l,j,i,k,wait:nb.a-tb,dep:nb.a,arr},{w:1,a:dr.st[k].p,b:d.p,m:dm,t0:arr,t1:fin}],arr:fin,walk:m+dm,bus:1}}}
   if(bestL)add(bestL)}
  // 2) con transbordos: la más rápida y alternativas sin las líneas que ya salen

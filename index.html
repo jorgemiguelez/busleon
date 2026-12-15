@@ -192,6 +192,7 @@ body{background:var(--land);color:var(--ink);font:15px/1.4 Figtree,system-ui,san
  .tomap{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 12px);align-items:center;gap:8px;border:0;border-radius:999px;background:var(--sel);color:#fff;font:500 15px Figtree,system-ui,sans-serif;height:44px;padding:0 20px 0 16px;box-shadow:var(--shadow);cursor:pointer}.tomap svg{width:20px;height:20px;fill:#fff}
  body.zl .sheet,body.zl .sheet.min,body.zl .sheet.tall,body.zl .sheet.full{top:0;bottom:var(--nav);height:auto;border-radius:0;box-shadow:none;padding-top:calc(108px + env(safe-area-inset-top));padding-bottom:0;transition:none}
  body.zl .top{z-index:5}body.zl .chips,body.zl .handle,body.zl .ctl,body.zl .scale{display:none!important}
+body.zl #map,body.zl #dyn{visibility:hidden}/* en Inicio el mapa no se pinta (ahorra batería y va más fluido) */
  body.zl.hassel #panel{padding-bottom:64px}
  body.zm .search{display:none}
  body.zm{--sh:calc(var(--nav) + 0px)}body.zm.hassel{--sh:calc(var(--nav) + 128px)}
@@ -502,16 +503,20 @@ const G={};
 let ULAY=[];
 function addUnder(){ULAY=[];const o=document.getElementById('gunder');if(o)o.remove();const U=DCACHE.metro;if(MAPM!=='city'||!U||!G.base)return;const g0=el('g',{id:'gunder'});
  for(const k of ORDER){const d=U.layers[k];if(!d)continue;const y=STY[k],g=el('g',{});let pc=null;
-  if(y.c)g.appendChild(pc=el('path',{d,fill:'none',stroke:y.c,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
-  const p=el('path',{d,fill:y.f||'none',stroke:y.s||'none','stroke-linecap':y.dash?'butt':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke',...(y.dash?{'stroke-dasharray':y.dash}:{})});g.appendChild(p);g0.appendChild(g);ULAY.push([k,p,pc])}
+  if(y.c)g.appendChild(pc=lpath(U,k,{fill:'none',stroke:y.c,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  const p=lpath(U,k,{fill:y.f||'none',stroke:y.s||'none','stroke-linecap':y.dash?'butt':'round','stroke-linejoin':'round',...(y.dash?{'stroke-dasharray':y.dash}:{})});g.appendChild(p);g0.appendChild(g);ULAY.push([k,p,pc])}
  svg.insertBefore(g0,G.base);styleZoom()}
+/* cada capa del mapa se parte en trozos de ~1,2 km: el navegador solo pinta los trozos que se ven (mucho más fluido al mover y hacer zoom, sobre todo en Android) */
+const chunks=(D,k)=>{const c=D._ck||(D._ck={});if(c[k])return c[k];const B=new Map();for(const sp of D.layers[k].split('M')){if(!sp)continue;const i=sp.indexOf(' '),j=sp.indexOf(' ',i+1);const key=Math.floor(+sp.slice(0,i)/1200)+','+Math.floor(parseFloat(sp.slice(i+1,j<0?undefined:j))/1200);const a=B.get(key);if(a)a.push(sp);else B.set(key,[sp])}
+ return c[k]=[...B.values()].map(a=>'M'+a.join('M'))};
+const lpath=(D,k,a)=>{const g=el('g',a);for(const d of chunks(D,k))g.appendChild(el('path',{d,'vector-effect':'non-scaling-stroke'}));return g};
 const initMap=()=>{svg.innerHTML='';svg.appendChild(el('rect',{x:-20000,y:-20000,width:60000,height:60000,fill:'var(--land)'}));
  DYN.innerHTML='';for(const k of['base','routes','lab','stops','plan','poi','me','buses'])(k==='me'||k==='buses'?DYN:svg).appendChild(G[k]=el('g',{id:'g'+k}));
  for(const k of ORDER){const d=D.layers[k];if(!d)continue;const y=STY[k],g=el('g',{});
-  if(y.c){g.appendChild(LAYERS[k+'c']=el('path',{d,fill:'none',stroke:y.c,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}))}
-  g.appendChild(LAYERS[k]=el('path',{d,fill:y.f||'none',stroke:y.s||'none','stroke-linecap':y.dash?'butt':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke',...(y.dash?{'stroke-dasharray':y.dash}:{}),...(k==='bld'?{'stroke-width':.8}:{})}));
+  if(y.c){g.appendChild(LAYERS[k+'c']=lpath(D,k,{fill:'none',stroke:y.c,'stroke-linecap':'round','stroke-linejoin':'round'}))}
+  g.appendChild(LAYERS[k]=lpath(D,k,{fill:y.f||'none',stroke:y.s||'none','stroke-linecap':y.dash?'butt':'round','stroke-linejoin':'round',...(y.dash?{'stroke-dasharray':y.dash}:{}),...(k==='bld'?{'stroke-width':.8}:{})}));
   G.base.appendChild(g)}addUnder()};
-const styleZoom=()=>{const m=mpp();for(const[k,p,pc]of ULAY){const y=STY[k],sh=!y.z||m<y.z;p.style.display=sh?'':'none';if(pc)pc.style.display=sh?'':'none'}for(const k of ORDER){const y=STY[k],p=LAYERS[k];if(!p)continue;const show=!y.z||m<y.z;p.style.display=show?'':'none';if(LAYERS[k+'c'])LAYERS[k+'c'].style.display=show?'':'none';
+const styleZoom=()=>{const m=mpp(),noC=k=>m>6&&(k==='r'||k==='t');/* de lejos sin borde en calles pequeñas: se pinta la mitad */for(const[k,p,pc]of ULAY){const y=STY[k],sh=!y.z||m<y.z;p.style.display=sh?'':'none';if(pc)pc.style.display=sh&&!noC(k)?'':'none'}for(const k of ORDER){const y=STY[k],p=LAYERS[k];if(!p)continue;const show=!y.z||m<y.z;p.style.display=show?'':'none';if(LAYERS[k+'c'])LAYERS[k+'c'].style.display=show&&!noC(k)?'':'none';
   if(y.w){const w=wz(y.w,m);p.setAttribute('stroke-width',w.toFixed(2));if(LAYERS[k+'c'])LAYERS[k+'c'].setAttribute('stroke-width',(w+(m<2.2?2:1)).toFixed(2))}}};
 const inView=(x,y,pad=0)=>x>vb[0]-pad&&x<vb[0]+vb[2]+pad&&y>vb[1]-pad&&y<vb[1]+vb[3]+pad;
 const drawLabels=()=>{const m=mpp();let h='';
@@ -1044,7 +1049,7 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
  const ro=new ResizeObserver(()=>redraw());ro.observe(svg);
  let last=performance.now(),acc=0;
  const tick=now=>{const dt=Math.min(.5,(now-last)/1000);last=now;T+=dt*mul;if(!demo&&mul===1&&Math.abs(T-nowS())>2)T=nowS();
-  MBT+=dt;if(MBT>=.2||mul!==1){MBT=0;if(refreshB())drawBuses();if(follow&&sel.bus&&!BI[sel.bus]){follow=false;sel.bus=null}updZ();if(follow&&sel.bus){center(st(BI[sel.bus],T).p);setVB()}moveBuses()}acc+=dt;if(acc>1){acc=0;if(!demo&&mul===1){const nd=dayType(new Date());if(nd!==DAY){DAY=nd;refreshB.k=null;refreshB();drawBuses()}}setStatus();if(!PL.active&&!VIEWWX&&!VIEWFB&&!VIEWIN&&Date.now()>PBUSY&&!(document.activeElement&&document.activeElement.id==='rt-c')&&!(ZONE==='m'&&zMob()&&!document.body.classList.contains('hassel')))renderPanel()}requestAnimationFrame(tick)};
+  MBT+=dt;if(MBT>=.2||mul!==1){MBT=0;if(refreshB())drawBuses();if(follow&&sel.bus&&!BI[sel.bus]){follow=false;sel.bus=null}updZ();if(follow&&sel.bus){center(st(BI[sel.bus],T).p);setVB()}if(!document.body.classList.contains('zl'))moveBuses()}acc+=dt;if(acc>1){acc=0;if(!demo&&mul===1){const nd=dayType(new Date());if(nd!==DAY){DAY=nd;refreshB.k=null;refreshB();drawBuses()}}setStatus();if(!PL.active&&!VIEWWX&&!VIEWFB&&!VIEWIN&&Date.now()>PBUSY&&!(document.activeElement&&document.activeElement.id==='rt-c')&&!(ZONE==='m'&&zMob()&&!document.body.classList.contains('hassel')))renderPanel()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick)};
 const zoom=(f,cx,cy,quick)=>{const r=rect(),m=mpp();cx=cx??r.width/2;cy=cy??r.height/2;
  const ox=vb[0]+(cx-(r.width-vb[2]/m)/2)*m,oy=vb[1]+(cy-(r.height-vb[3]/m)/2)*m,nw=Math.min(60000,Math.max(250,vb[2]*f)),k=nw/vb[2];

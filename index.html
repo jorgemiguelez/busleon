@@ -198,7 +198,7 @@ body{background:var(--land);color:var(--ink);font:15px/1.4 Figtree,system-ui,san
  body.zm .sheet{bottom:var(--nav);height:128px;padding-bottom:0;display:none;box-shadow:0 -2px 10px rgba(0,0,0,.18)}body.zm.hassel .sheet{display:flex}
  body.zm #panel{overflow:hidden;pointer-events:none}body.zm #panel .ph .back{pointer-events:auto}body.zm .sheet{cursor:pointer}
  body.zm .sheet::after{content:"Toca para ver detalles";position:absolute;right:14px;top:6px;font-size:11px;color:var(--mut)}
- body.zm .ctl #zins{display:grid}
+ body.zm .ctl #zins:not([hidden]){display:grid}
 }
 @media(max-width:359px){.status #mode{display:none}}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
@@ -304,6 +304,7 @@ html{background:linear-gradient(#1f3c88 0 50%,var(--paper,#f4f2ec) 50% 100%)}
 .rbad{display:flex;align-items:center;gap:6px;margin:6px 0 0!important;font-size:14px;color:var(--mut)}.rbad b{color:var(--ink);font-weight:700}.rs{position:relative;display:inline-flex;gap:1px}.rs svg{width:16px;height:16px;fill:#d9d4c7;flex:none}.rf{position:absolute;left:0;top:0;bottom:0;overflow:hidden}.rf span{display:inline-flex;gap:1px}.rf svg{fill:#f5a623}
 .rate{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;margin:12px 14px 4px;padding:16px 14px;border-radius:18px;background:var(--bg);box-shadow:0 1px 2px rgba(18,32,74,.06)}.rate b{font:700 17px 'Bricolage Grotesque',Figtree,system-ui,sans-serif;color:var(--ink)}.rate small{color:var(--mut);font-size:13.5px}.rate .ix{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mut);font-size:22px;width:34px;height:34px;cursor:pointer}.rstars{display:flex;gap:6px;margin-top:6px}.rst{border:0;background:none;padding:2px;cursor:pointer}.rst svg{width:38px;height:38px;fill:#e6e1d5;transition:transform .15s}.rst.on svg{fill:#f5a623}.rst:active svg{transform:scale(1.2)}.rate textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px Figtree,system-ui,sans-serif;background:var(--paper);color:var(--ink);resize:vertical}.rgo{margin-top:8px;border:0;border-radius:12px;background:#1f3c88;color:#fff;font:600 15px Figtree,system-ui,sans-serif;height:42px;padding:0 22px;cursor:pointer}
 .rno{margin-top:4px;border:0;background:none;color:var(--mut);font:500 13.5px Figtree,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+@media(display-mode:standalone){#zins,#instb,.inst{display:none!important}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};if(/busleon\.(es|vercel\.app)$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)}</script>
 </head>

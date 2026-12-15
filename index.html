@@ -300,6 +300,7 @@ body.zl .wxc{border-color:transparent}
 .ipl .k,.ihb .k{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}.ipl .k svg,.ihb .k svg{display:block;margin:0}.k svg.so{fill:none!important;stroke:#1f3c88;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html{background:linear-gradient(#1f3c88 0 50%,var(--paper,#f4f2ec) 50% 100%)}
 @media(display-mode:standalone) and (max-width:859px){body.zm .top{top:0;left:0;right:0;padding:12px 10px 4px;background:#1f3c88;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(18,32,74,.25)}}
+.ipl small{flex-basis:100%;text-align:center;font:500 13px Figtree,system-ui,sans-serif;color:#5b6478;margin-top:2px}.ipl:has(small){flex-wrap:wrap;justify-content:center;border-radius:20px}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};if(/busleon\.(es|vercel\.app)$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)}</script>
 </head>
@@ -567,14 +568,14 @@ const instHint=()=>{const ua=navigator.userAgent,ios=isIOS(),inapp=/FBAN|FBAV|In
  const k=x=>`<span class="k">${x}</span>`,SH=k('<svg class="so" viewBox="0 0 24 24"><path d="M12 3v11M8 7l4-4 4 4M8.5 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/></svg>'),PL=k('<svg class="so" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>');let pos,txt;
  if(ios&&/GSA\//.test(ua)){pos='tr ts';txt=`Estás en la app de Google, que no deja añadirla. Toca ${SH} aquí arriba y elige <b>Abrir en Safari</b>. En Safari, vuelve a tocar el botón verde.`}
  else if(inapp){pos='tr';txt=`Toca el menú de arriba y elige <b>Abrir en ${ios?'Safari':'el navegador'}</b>. Después, vuelve a tocar Instalar.`}
- else if(ios&&saf&&v>=26){pos='br';txt=`Toca ${k('<svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')} abajo, luego ${SH} <b>Compartir</b> y <b>Añadir a pantalla de inicio</b> ${PL}`}
- else if(ios&&saf){pos='bc';txt=`Toca ${SH} aquí abajo y luego, bajando en la lista, <b>Añadir a pantalla de inicio</b> ${PL}`}
+ else if(ios&&saf&&v>=26){pos='tr ts';txt=`Toca ${k('<svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')} abajo, luego ${SH} <b>Compartir</b> y <b>Añadir a pantalla de inicio</b> ${PL}`}
+ else if(ios&&saf){pos='tr ts';txt=`Toca ${SH} aquí abajo y luego, bajando en la lista, <b>Añadir a pantalla de inicio</b> ${PL}`}
  else if(ios){pos='tr ts';txt=`Toca ${SH} aquí arriba y luego, bajando en la lista, <b>Añadir a pantalla de inicio</b> ${PL}`}
  else if(sam){pos='br';txt=`Toca el menú <b>≡</b> abajo y luego <b>Añadir página a</b> › <b>Pantalla de inicio</b>`}
  else if(and){pos='tr';txt=`Toca ${k('<svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')} arriba y luego <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>`}
  else{pos='tr';txt=`Busca el icono de instalar en la barra de direcciones, arriba a la derecha`}
  let o=document.getElementById('ihint');if(o)o.remove();o=document.createElement('div');o.id='ihint';o.className='ih '+pos;
- const lab=ios?(saf&&v>=26?`${k('<svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')} › ${SH} › ${PL} Pantalla de inicio`:`${SH} › ${PL} Añadir a pantalla de inicio`):`${PL} Instalar aplicación`;o.innerHTML=`<div class="ipl">${lab}</div><i class="iha" aria-hidden="true"></i>`;
+ const lab=ios?`${SH} › ${PL} Añadir a pantalla de inicio`:`${PL} Instalar aplicación`;o.innerHTML=`<div class="ipl">${lab}${ios?'<small>Solo se puede desde Safari o Chrome</small>':''}</div><i class="iha" aria-hidden="true"></i>`;
  o.onclick=()=>o.remove();document.body.appendChild(o)};
 const install=()=>{if(DEFI){const e=DEFI;e.prompt();e.userChoice.finally(()=>{DEFI=null;PLAST='';renderPanel()})}else instHint()};
 const instPanel=()=>'';

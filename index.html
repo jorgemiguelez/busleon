@@ -293,6 +293,7 @@ body.zl .wxc{border-color:transparent}
 .fbl .fi{flex:none;width:40px;height:40px;border-radius:12px;background:#f59e0b;display:grid;place-items:center}.fbl .fi svg{width:22px;height:22px;fill:#fff}
 .fbl .ft{flex:1;min-width:0}.fbl b{font:700 15px var(--disp)}
 .fbl .fgo{flex:none;background:var(--brand);color:#fff;font:600 13px Figtree,system-ui,sans-serif;border-radius:999px;padding:8px 14px}
+.ih{position:fixed;inset:0;z-index:100;background:rgba(10,18,40,.7);animation:ihf .2s}.ihb{position:absolute;left:14px;right:14px;max-width:420px;margin:0 auto;background:#fff;color:var(--accink,#12204a);border-radius:20px;padding:16px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.35);font:500 16px/1.4 Figtree,system-ui,sans-serif}.ihb img{width:48px;height:48px;border-radius:12px}.ihb p{margin:0}.ihb .k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eef1f8;vertical-align:middle}.ihb .k svg{width:19px;height:19px;fill:#1f3c88}.ihb button{grid-column:1/-1;border:0;border-radius:12px;background:#1f3c88;color:#fff;font:600 16px Figtree,system-ui,sans-serif;padding:11px}.iha{position:absolute;width:0;height:0;border:22px solid transparent;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}.ih.bc .ihb,.ih.br .ihb{bottom:calc(64px + env(safe-area-inset-bottom))}.ih.tr .ihb{top:calc(64px + env(safe-area-inset-top))}.ih.bc .iha,.ih.br .iha{bottom:calc(8px + env(safe-area-inset-bottom));border-top:40px solid #8fd14f;border-bottom:0;animation:ihd 1s infinite}.ih.tr .iha{top:calc(8px + env(safe-area-inset-top));border-bottom:40px solid #8fd14f;border-top:0;animation:ihu 1s infinite}.ih.bc .iha{left:calc(50% - 22px)}.ih.br .iha{right:22px}.ih.tr .iha{right:22px}.ih.ts .iha{right:calc(25% - 24px)}@keyframes ihd{50%{transform:translateY(8px)}}@keyframes ihu{50%{transform:translateY(-8px)}}@keyframes ihf{from{opacity:0}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};if(/busleon\.(es|vercel\.app)$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)}</script>
 </head>
@@ -553,15 +554,23 @@ const zone=(z,nofit)=>{const was=ZONE;ZONE=z;try{localStorage.setItem('lv-zone',
  document.querySelectorAll('#zbar [data-z]').forEach(x=>x.dataset.z===z?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));updZ();
  if(z==='m'){const qi=document.getElementById('q');if(qi)qi.blur();if(!nofit&&was!=='m'){if(PL.opts&&PL.opts[PL.opt]){const o=PL.opts[PL.opt];fitPts(o.legs.flatMap(g=>g.w?[g.a,g.b]:[g.l.dirs[g.j].st[g.i].p,g.l.dirs[g.j].st[g.k].p]))}else if(PL.active&&PL.o&&PL.d)fitPts([PL.o.p,PL.d.p]);else if(sel.bus&&BI[sel.bus]){center(st(BI[sel.bus],T).p)}else if(sel.stop&&STOPS[sel.stop])center(STOPS[sel.stop].p);else if(sel.line&&LM[sel.line])fitPts(LM[sel.line].dirs.flatMap(x=>x.path))}redraw();drawRoutes();drawBuses();drawPlan()}
  else{panel.scrollTop=0}};
-const instOpen=()=>{VIEWWX=false;VIEWFB=null;VIEWIN=true;renderPanel();panel.scrollTop=0;sheet.classList.remove('min')};
+const instOpen=()=>install();
 const instCard=()=>{if(isSA()||innerWidth>=860||localStorage.getItem('lv-inst'))return'';
- return `<div class="inst"><img src="icon-192.png" alt=""><span><b>Ten BusLeón en tu móvil</b><small>Como una app, sin descargar nada</small></span>${DEFI?'<button class="ib" data-go="inst">Instalar</button>':'<button class="ib" data-go="instg">Cómo</button>'}<button class="ix" data-go="instx" aria-label="Cerrar">×</button></div>`};
-const instPanel=()=>{const ios=isIOS(),and=/android/i.test(navigator.userAgent),crios=/crios|fxios|edgios/i.test(navigator.userAgent);
- const A=`<div class="ig${and?' me':''}"><h3>Android${and?'<em>Tu móvil</em>':''}</h3><ol><li>Abre <b>www.busleon.es</b> en <b>Chrome</b>.</li><li>Toca el menú <span class="k"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></span> arriba a la derecha.</li><li>Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.</li><li>Toca <b>Instalar</b>. Te aparecerá el icono de BusLeón.</li></ol></div>`;
- const I=`<div class="ig${ios?' me':''}"><h3>iPhone${ios?'<em>Tu móvil</em>':''}</h3><ol><li>Abre <b>www.busleon.es</b> en <b>Safari</b>${crios?' (o sigue en este navegador)':''}.</li><li>Toca <b>Compartir</b> <span class="k"><svg viewBox="0 0 24 24"><path d="M16 5l-1.4 1.4-1.6-1.6V16h-2V4.8L9.4 6.4 8 5l4-4 4 4zm4 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z"/></svg></span> ${crios?'arriba a la derecha':'abajo en el centro'}.</li><li>Baja y elige <b>Añadir a pantalla de inicio</b> <span class="k"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></span>.</li><li>Toca <b>Añadir</b>. Te aparecerá el icono de BusLeón.</li></ol><small>Si no ves la opción, abre la web en Safari: funciona en todos los iPhone.</small></div>`;
- return `<div class="ph"><h2><button class="back" data-go="instback" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>Instalar BusLeón</h2><p>Pon BusLeón en la pantalla de tu móvil y ábrela como una app más. Es gratis, no ocupa casi nada y no hace falta tienda.</p></div>
- <div class="ipros"><span>Icono en tu pantalla</span><span>Pantalla completa</span><span>Abre al instante</span></div>
- ${DEFI?'<button class="inow" data-go="inst">Instalar ahora</button>':''}${ios?I+A:A+I}<div style="height:16px"></div>`};
+ return `<div class="inst"><img src="icon-192.png" alt=""><span><b>Ten BusLeón en tu móvil</b><small>Como una app, sin descargar nada</small></span><button class="ib" data-go="inst">Instalar</button><button class="ix" data-go="instx" aria-label="Cerrar">×</button></div>`};
+const instHint=()=>{const ua=navigator.userAgent,ios=isIOS(),inapp=/FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat/i.test(ua),saf=ios&&!/crios|fxios|edgios|opios|GSA\//i.test(ua)&&!inapp,v=+((ua.match(/Version\/(\d+)/)||[])[1]||0),sam=/SamsungBrowser/i.test(ua),and=/android/i.test(ua);
+ const k=x=>`<span class="k">${x}</span>`,SH=k('<svg viewBox="0 0 24 24"><path d="M16 5l-1.4 1.4-1.6-1.6V16h-2V4.8L9.4 6.4 8 5l4-4 4 4zm4 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z"/></svg>'),PL=k('<svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>');let pos,txt;
+ if(inapp){pos='tr';txt=`Toca el menú de arriba y elige <b>Abrir en ${ios?'Safari':'el navegador'}</b>. Después, vuelve a tocar Instalar.`}
+ else if(ios&&saf&&v>=26){pos='br';txt=`Toca ${k('<svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')} abajo, luego ${SH} <b>Compartir</b> y <b>Añadir a pantalla de inicio</b> ${PL}`}
+ else if(ios&&saf){pos='bc';txt=`Toca ${SH} aquí abajo y luego <b>Añadir a pantalla de inicio</b> ${PL}`}
+ else if(ios){pos='tr ts';txt=`Toca ${SH} aquí arriba y luego <b>Añadir a pantalla de inicio</b> ${PL}`}
+ else if(sam){pos='br';txt=`Toca el menú <b>≡</b> abajo y luego <b>Añadir página a</b> › <b>Pantalla de inicio</b>`}
+ else if(and){pos='tr';txt=`Toca ${k('<svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>')} arriba y luego <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>`}
+ else{pos='tr';txt=`Busca el icono de instalar en la barra de direcciones, arriba a la derecha`}
+ let o=document.getElementById('ihint');if(o)o.remove();o=document.createElement('div');o.id='ihint';o.className='ih '+pos;
+ o.innerHTML=`<div class="ihb"><img src="icon-192.png" alt=""><p>${txt}</p><button aria-label="Cerrar">Vale</button></div><i class="iha" aria-hidden="true"></i>`;
+ o.onclick=()=>o.remove();document.body.appendChild(o)};
+const install=()=>{if(DEFI){const e=DEFI;e.prompt();e.userChoice.finally(()=>{DEFI=null;PLAST='';renderPanel()})}else instHint()};
+const instPanel=()=>'';
 let VIEWFB=null;
 const fbOpen=()=>{const c=sel.stop&&STOPS[sel.stop]?'Parada '+STOPS[sel.stop].n:sel.line&&LM[sel.line]?'Línea '+sel.line+' · '+lname(LM[sel.line]):'';VIEWFB={t:c?'Horario mal':'',c,sent:0,back:{...sel}};renderFb();panel.scrollTop=0;sheet.classList.remove('min')};
 const FBT=['Horario mal','Parada o recorrido','La app falla','Una idea'];
@@ -627,7 +636,7 @@ const pick=t=>{const e=t.closest('[data-bus],[data-stop],[data-line],[data-go]')
  if(d.go==='instg'){instOpen();return true}
  if(d.go==='instback'){VIEWIN=false;PLAST='';renderPanel();panel.scrollTop=0;return true}
  if(d.go==='instx'){localStorage.setItem('lv-inst','1');renderPanel();return true}
- if(d.go==='inst'){if(DEFI){DEFI.prompt();DEFI.userChoice.finally(()=>{DEFI=null;renderPanel()})}else instOpen();return true}
+ if(d.go==='inst'){install();return true}
  if(d.go==='wxp'){sel={line:null,bus:null,stop:null,dir:0};q='';if(PL.active){PL.active=false;PL.opts=null;drawPlan()}VIEWWX=true;panel.innerHTML=wxPanel();sheet.classList.remove('min');return true}
  if(d.go==='wx'){if(d.k==='auto'){WXM=false;applyWx(WXA.k)}else{WXM=true;applyWx(d.k)}if(VIEWWX)panel.innerHTML=wxPanel();else{PLAST='';renderPanel()}return true}
  if(d.go==='from'||d.go==='to'){const S=STOPS[sel.stop];const v={n:S.n,p:S.p};startPlan(d.go==='from'?v:null,d.go==='to'?v:null);return true}

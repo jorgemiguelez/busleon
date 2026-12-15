@@ -572,7 +572,7 @@ const occ=n=>`<span class="occ" aria-label="Ocupación ${n} de 4">${[1,2,3,4].ma
 const lname=l=>l.circ?l.title.replace(/ → /g,' · '):l.title.split(' → ').join(' – ');
 const eta=w=>`<span class="eta ${w<60?'now':''}">${fm(w)}</span>`;
 const stopRows=k=>{const S=STOPS[k],rows=[];for(const r of S.refs)arrAt(r.l,r.j,r.i,T).slice(0,2).forEach(a=>rows.push(a));return rows.sort((a,b)=>a.w-b.w)};
-const favs=()=>{if(!FAV.length)return `<p class="note" style="padding-top:12px">Toca ☆ en una línea, una parada o una ruta de «¿A dónde vas?» para tenerla aquí.</p>`;
+const favs=()=>{if(!FAV.length)return '';
  return `<div class="sub">Tus favoritos</div><div class="list">`+FAV.map(f=>{const t=f.slice(0,2),k=f.slice(2);
   if(t==='l:'&&LM[k]){const l=LM[k];return `<button class="item" data-line="${l.id}">${pill(l,'big')}<span class="t"><b>${esc(lname(l))}</b><small>Línea ${l.id}</small></span></button>`}
   if(t==='s:'&&STOPS[k]){const r=live&&stopRows(k)[0];return `<button class="item" data-stop="${esc(k)}"><span class="pill" style="background:var(--mut)">P</span><span class="t"><b>${esc(STOPS[k].n)}</b><small>${r?'Línea '+r.l.id+' hacia '+esc(r.dest):'Parada'}</small></span>${r?eta(r.w):''}</button>`}return''}).join('')+`</div>`};

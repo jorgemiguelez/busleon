@@ -398,7 +398,7 @@ const SCHED={
  "13":{wd:[rg('7.15','22.45',30),rg('7.15','22.45',30)],sa:[rg('9.15','22.15',60),rg('9.45','22.45',60)],su:[rg('15.15','22.15',60),rg('15.45','22.45',60)]}};
 SCHED["10"].sa=SCHED["10"].wd;SCHED["10"].su=SCHED["10"].wd;
 /* Metropolitano (Alsa): horarios OFICIALES publicados por los ayuntamientos (San Andrés del Rabanedo 2021, Sariegos ene-2025, Valverde de la Virgen); M3 y M6 estimados */
-const MSRC={"M1A": "Horario oficial de Alsa (dic. 2026)", "M1B": "Horario oficial de Alsa (dic. 2026)", "M1C": "Horario oficial de Alsa (dic. 2026)", "M2": "Horario oficial de Alsa (dic. 2026)", "M3A": "Horario oficial de Alsa (dic. 2026)", "M3B": "Horario oficial de Alsa (dic. 2026)", "M3C": "Horario oficial de Alsa (dic. 2026)", "M3D": "Horario oficial de Alsa (dic. 2026)", "M4": "Horario oficial de Alsa (dic. 2026)", "M5": "Horario oficial de Alsa (dic. 2026)", "M5B": "Horario oficial de Alsa (dic. 2026)", "M6A": "Horario oficial de Alsa (dic. 2026)", "M6B": "Horario oficial de Alsa (dic. 2026)", "M7": "Horario oficial de Alsa (dic. 2026)", "M8": "Horario oficial de Alsa (dic. 2026)", "M9": "Horario oficial de Alsa (dic. 2026)", "M10": "Horario oficial de Alsa (dic. 2026)", "M10B": "Horario oficial de Alsa (dic. 2026)", "M13": "Horario oficial de Alsa (dic. 2026)", "M16": "Horario oficial de Alsa (dic. 2026)", "M17": "Horario oficial de Viajes Reyero (dic. 2026)", "M17B": "Horario oficial de Viajes Reyero (dic. 2026)"};
+const MSRC={"M1A": "Horario oficial de Alsa (dic. 2026)", "M1B": "Horario oficial de Alsa (dic. 2026)", "M1C": "Horario oficial de Alsa (dic. 2026)", "M2": "Horario oficial de Alsa (dic. 2026)", "M3A": "Horario oficial de Alsa (dic. 2026)", "M3B": "Horario oficial de Alsa (dic. 2026)", "M3C": "Horario oficial de Alsa (dic. 2026)", "M3D": "Horario oficial de Alsa (dic. 2026)", "M4": "Horario oficial de Alsa (dic. 2026)", "M5": "Horario oficial de Alsa (dic. 2026)", "M5B": "Horario oficial de Alsa (dic. 2026)", "M6A": "Horario oficial de Alsa (dic. 2026)", "M6B": "Horario oficial de Alsa (dic. 2026)", "M7": "Horario oficial de Alsa (dic. 2026)", "M8": "Horario oficial de Alsa (dic. 2026)", "M9": "Horario oficial de Alsa (dic. 2026)", "M10": "Horario oficial de Alsa (dic. 2026)", "M10B": "Horario oficial de Alsa (dic. 2026)", "M13": "Horario oficial de Alsa (dic. 2026)", "M16": "Horario oficial de Alsa (dic. 2026)", "M17": "Horario oficial de Viajes Reyero (dic. 2026)", "M17B": "Horario oficial de Viajes Reyero (dic. 2026)", "M15": "Horario oficial de Alsa (dic. 2026)", "R1": "Viajes Reyero: solo lunes, martes y viernes laborables", "R2": "Viajes Reyero: solo en verano (26 jun - 10 sep), lunes, martes y viernes", "R3": "Viajes Reyero: solo en verano (26 jun - 10 sep), lunes, martes y viernes, a la demanda (reservar el día antes: 987 220 735)"};
 const N0=[[],[]];
 Object.assign(SCHED,{
  "M1A":{"wd":[[375,405,435,465,495,525,555,585,615,645,675,705,735,765,795,825,855,885,915,945,975,1005,1035,1065,1095,1125,1155,1185,1215,1245,1275,1305,1350],[405,435,465,495,525,555,585,615,645,675,705,735,765,795,825,855,885,915,945,975,1005,1035,1065,1095,1125,1155,1185,1215,1245,1275,1305,1335,1380]],"sa":[[480,600,720,840,960,1080,1200,1320],[510,630,750,870,990,1110,1230,1350]],"su":[[510,570,630,690,750,810,960,1080,1200,1320],[540,600,660,720,780,840,990,1110,1230,1350]]},
@@ -420,16 +420,16 @@ Object.assign(SCHED,{
  "M10":{"wd":[[395.0,515.0,575,755,815.0,935,995.0,1175,1235.0],[412.0,532.0,600,780,832.0,960,1012.0,1200,1252.0]],"sa":[[515.0,875.0,995.0,1235.0],[532.0,892.0,1012.0,1252.0]],"su":[[995.0,1235.0],[1012.0,1252.0]]},
  "M10B":{"wd":[[455,635,695,875,1055,1115,1295,1355],[485,665,725,905,1085,1145,1325,1385]],"sa":[[635.0,755.0,1115.0,1355.0],[665.0,785.0,1145.0,1385.0]],"su":[[1115.0],[1145.0]]},
  "M13":{"wd":[[590,765,1035.0,1170.0],[445.0,620,795,1055.0]],"sa":[[],[]],"su":[[],[]]},
- "M16":{"wd":[[375,540,780,960,1170],[420,585,825,1005,1215]],"sa":[[],[]],"su":[[],[]]},"M17":{"wd":[[460,550,640,730,830,920,1010,1100,1190,1280],[480,570,660,750,850,940,1030,1120,1210,1300]],"sa":[[620,680,740,800,980,1040,1100,1160,1220,1280,1340],[595,655,715,775,955,1015,1075,1135,1195,1255,1315]],"su":[[],[]]},"M17B":{"wd":[[505,595,685,785,875,965,1055,1145,1235,1325],[440,530,620,710,810,900,990,1080,1170,1260]],"sa":[[],[]],"su":[[],[]]}});
+ "M16":{"wd":[[375,540,780,960,1170],[420,585,825,1005,1215]],"sa":[[],[]],"su":[[],[]]},"M17":{"wd":[[460,550,640,730,830,920,1010,1100,1190,1280],[480,570,660,750,850,940,1030,1120,1210,1300]],"sa":[[620,680,740,800,980,1040,1100,1160,1220,1280,1340],[595,655,715,775,955,1015,1075,1135,1195,1255,1315]],"su":[[],[]]},"M17B":{"wd":[[505,595,685,785,875,965,1055,1145,1235,1325],[440,530,620,710,810,900,990,1080,1170,1260]],"sa":[[],[]],"su":[[],[]]},"M15":{"wd":[[525,795,1140],[555,930,1170]],"sa":[[],[]],"su":[[],[]]},"R1":{"wd":[[1080],[590,1140]],"sa":[[],[]],"su":[[],[]]},"R2":{"wd":[[780],[595,1050]],"sa":[[],[]],"su":[[],[]]},"R3":{"wd":[[1020],[485]],"sa":[[],[]],"su":[[],[]]}});
 /* Festivos (en festivo los buses usan el horario de domingos y festivos): Castilla y León 2026 (Decreto 9/2025) y 2027 (Decreto 7/2026) + locales de León (San Juan 24-jun, San Froilán 5-oct) */
 const FEST=new Set(['2026-01-01','2026-01-06','2026-04-02','2026-04-03','2026-04-23','2026-05-01','2026-06-24','2026-08-15','2026-10-05','2026-10-12','2026-11-02','2026-12-07','2026-12-08','2026-12-25','2027-01-01','2027-01-06','2027-03-25','2027-03-26','2027-04-23','2027-05-01','2027-06-24','2027-08-16','2027-10-05','2027-10-12','2027-11-01','2027-12-06','2027-12-08','2027-12-25']);
 const isFest=d=>FEST.has(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
-let DAY='wd',DOW=3;const dayType=d=>{const w=isFest(d)?0:d.getDay();DOW=w;return w===0?'su':w===6?'sa':'wd'};
+let DAY='wd',DOW=3,DAYD=new Date();const dayType=d=>{const w=isFest(d)?0:d.getDay();DOW=w;DAYD=d;return w===0?'su':w===6?'sa':'wd'};
 const DAYN={wd:'laborable',sa:'sábado',su:'domingo o festivo'};
 const dtOf=d=>{const w=isFest(d)?0:d.getDay();return w===0?'su':w===6?'sa':'wd'};
-const fstOf=(l,dt)=>{const sc=SCHED[l.id]||{};let m=null;for(const a of(sc[dt]||[]))for(const x of(a||[]))if(m===null||x<m)m=x;return m};
-const nextOf=(l,now)=>{const d=new Date(),sc=SCHED[l.id]||{},t=now/60;let m=null;for(const a of(sc[dtOf(d)]||[]))for(const x of(a||[]))if(x>=t&&(m===null||x<m))m=x;if(m!==null)return{m,dd:0};
- for(let k=1;k<8;k++){const d2=new Date(d.getTime()+k*864e5),f=fstOf(l,dtOf(d2));if(f!==null)return{m:f,dd:k}}return null};
+/* líneas que solo circulan ciertos días o en verano (Viajes Reyero) */ const RESD={"R1":{"days":[1,2,5]},"R2":{"days":[1,2,5],"from":"06-26","to":"09-10"},"R3":{"days":[1,2,5],"from":"06-26","to":"09-10"}}; const runs=(id,d)=>{const r=RESD[id];if(!r)return true;if(isFest(d)||!r.days.includes(d.getDay()))return false;if(r.from){const k=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(k<r.from||k>r.to)return false}return true}; const pickS=(id,d)=>runs(id,d)?(SCHED[id]||{})[dtOf(d)]:null; const fstOf=(l,d)=>{let m=null;for(const a of(pickS(l.id,d)||[]))for(const x of(a||[]))if(m===null||x<m)m=x;return m};
+const nextOf=(l,now)=>{const d=new Date(),t=now/60;let m=null;for(const a of(pickS(l.id,d)||[]))for(const x of(a||[]))if(x>=t&&(m===null||x<m))m=x;if(m!==null)return{m,dd:0};
+ for(let k=1;k<8;k++){const d2=new Date(d.getTime()+k*864e5),f=fstOf(l,d2);if(f!==null)return{m:f,dd:k}}return null};
 const nextStart=()=>{let b=null;for(const l of L){const n=nextOf(l,T);if(n&&(!b||n.dd<b.dd||n.dd===b.dd&&n.m<b.m))b={...n,l}}return b};
 const WD=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const whenTxt=n=>{if(!n)return'';const h=hhmm(n.m*60);if(n.dd===0)return(T<5*3600?'esta mañana a las ':'hoy a las ')+h;if(n.dd===1)return'mañana a las '+h;return'el '+WD[new Date(Date.now()+n.dd*864e5).getDay()]+' a las '+h};
@@ -447,7 +447,7 @@ const TRP={wd:[[0,.93],[6.5,.97],[7.75,1.12],[9.25,1.03],[13.5,1.1],[15.25,1.02]
 const trProf=()=>DOW===1?TRP.mo:DOW===5?TRP.fr:DOW===6?TRP.sa:DOW===0?TRP.su:TRP.wd;
 const tr=sec=>{const h=(((sec%86400)+86400)%86400)/3600,P=trProf();let f=P[0][1];for(const[a,v]of P)if(h>=a)f=v;return f};
 const trTxt=()=>{const f=tr(T),pc=Math.round((f-1)*100);return (DAY==='su'&&isFest(new Date())?'festivo':DOWN[DOW])+' a esta hora: '+(pc>1?'tráfico +'+pc+' %':pc<-1?'calles más libres ('+pc+' %)':'tráfico normal')};
-const deps=(l,j)=>((SCHED[l.id]||{})[DAY]||[])[j]?.map(m=>m*60)||[];
+const deps=(l,j)=>(runs(l.id,DAYD)?((SCHED[l.id]||{})[DAY]||[]):[])[j]?.map(m=>m*60)||[];
 const nightCard=()=>{if(B.length||!L.length)return'';const n=nextStart();if(!n)return'';return `<div class="night"><span class="moon" aria-hidden="true">🌙</span><span><b>Ahora no circulan autobuses</b><small>El primero sale ${whenTxt(n)}: línea ${esc(n.l.id)}.</small></span></div>`};
 const lineNext=l=>{const n=nextOf(l,T);return n?'empieza '+whenTxt(n):'sin servicio'};
 const freqTxt=l=>{const h=headNow(l);if(!h||!l.bus.length&&!deps(l,0).some(x=>x>=T-3600))return lineNext(l);if(h<=90)return 'cada '+h+' min';const n=deps(l,0).find(x=>x>=T);return n!=null?'próxima salida '+hhmm(n):'sin más salidas hoy'};
@@ -482,7 +482,7 @@ let RC=null,MBT=0,PBUSY=0,PNODE=null,PLAST='';const rect=()=>RC||(RC=svg.getBoun
 const mpp=()=>{const r=rect();return r.width&&r.height?Math.max(vb[2]/r.width,vb[3]/r.height):8};
 const wz=(w,m)=>m>6?w[0]:m>2.2?w[0]+(w[1]-w[0])*(6-m)/3.8:m>.7?w[1]+(w[2]-w[1])*(2.2-m)/1.5:w[2];
 const pr=(la,lo)=>{const[A,O,KX,KY]=D.proj;return[(lo-O)*KX,(A-la)*KY]};
-const BIGC=[-9000,-11000,16500,16500],BNDS={city:[-3000,-4500,13000,12500],metro:[-15000,-19000,23000,22000]};
+const BIGC=[-9000,-11000,16500,16500],BNDS={city:[-3000,-4500,13000,12500],metro:[-12500,-40500,23000,27000]};
 function clampVB(){const r=rect();if(!r.width||!r.height||!vb||vb.some(isNaN))return;const B=D.bnd||(MAPM==='city'&&ULAY.length?BIGC:BNDS[MAPM])||BNDS.city,bw=B[2]-B[0],bh=B[3]-B[1];
  const wide=r.width>=860,Lo=wide?432:0,Bo=wide?0:Math.min(r.height*.6,sheet.getBoundingClientRect().height||0),uw=r.width-Lo,uh=r.height-Bo;
  let m=Math.max(vb[2]/r.width,vb[3]/r.height);const mx=Math.min(bw/uw,bh/uh,MAPM==='metro'?56:50);/* pueblos hasta escala 5 km, ciudad hasta 3 km */let cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;
@@ -510,7 +510,7 @@ function addUnder(){ULAY=[];const o=document.getElementById('gunder');if(o)o.rem
 const chunks=(D,k)=>{const c=D._ck||(D._ck={});if(c[k])return c[k];const B=new Map();for(const sp of D.layers[k].split('M')){if(!sp)continue;const i=sp.indexOf(' '),j=sp.indexOf(' ',i+1);const key=Math.floor(+sp.slice(0,i)/1200)+','+Math.floor(parseFloat(sp.slice(i+1,j<0?undefined:j))/1200);const a=B.get(key);if(a)a.push(sp);else B.set(key,[sp])}
  return c[k]=[...B.values()].map(a=>'M'+a.join('M'))};
 const lpath=(D,k,a)=>{const g=el('g',a);for(const d of chunks(D,k))g.appendChild(el('path',{d,'vector-effect':'non-scaling-stroke'}));return g};
-const initMap=()=>{svg.innerHTML='';svg.appendChild(el('rect',{x:-20000,y:-20000,width:60000,height:60000,fill:'var(--land)'}));
+const initMap=()=>{svg.innerHTML='';svg.appendChild(el('rect',{x:-60000,y:-80000,width:160000,height:160000,fill:'var(--land)'}));
  DYN.innerHTML='';for(const k of['base','routes','lab','stops','plan','poi','me','buses'])(k==='me'||k==='buses'?DYN:svg).appendChild(G[k]=el('g',{id:'g'+k}));
  for(const k of ORDER){const d=D.layers[k];if(!d)continue;const y=STY[k],g=el('g',{});
   if(y.c){g.appendChild(LAYERS[k+'c']=lpath(D,k,{fill:'none',stroke:y.c,'stroke-linecap':'round','stroke-linejoin':'round'}))}
@@ -653,7 +653,7 @@ const fbSend=async()=>{const v=VIEWFB,e=document.getElementById('fb-e'),b=panel.
  catch(x){b.disabled=false;b.textContent='Enviar';e.textContent='No se ha podido enviar. Comprueba la conexión y prueba otra vez.'}};
 const fbLink=(t,sm)=>`<button class="fbl" data-go="fb"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg></span><span class="ft"><b>${t}</b><small>${sm}</small></span><span class="fgo">Avisar</span></button>`;
 const greet=()=>{const h=new Date().getHours();return h>=6&&h<14?'Buenos días':h>=14&&h<21?'Buenas tardes':'Buenas noches'};
-const dayNote=()=>{const d=new Date(),f=isFest(d),w=d.getDay();if(!f&&w>0&&w<6)return'';const off=L.filter(l=>fstOf(l,dtOf(d))==null).map(l=>l.id);
+const dayNote=()=>{const d=new Date(),f=isFest(d),w=d.getDay();if(!f&&w>0&&w<6)return'';const off=L.filter(l=>fstOf(l,d)==null).map(l=>l.id);
  return `<div class="notice"><span aria-hidden="true">📅</span><span><b>${f?'Hoy es festivo':w===6?'Hoy es sábado':'Hoy es domingo'}:</b> horario de ${w===6&&!f?'sábado':'domingo y festivos'}, con menos autobuses.${off.length?' No circula'+(off.length>1?'n las líneas ':' la línea ')+off.join(', ')+'.':''}</span></div>`};
 const nearRow=()=>{if(!ME)return `<button class="dirc" data-go="locme" style="margin-top:8px"><span class="dg" style="background:var(--soft)">${IC.loc.replace('<svg','<svg style="fill:var(--sel)"')}</span><span><b>Paradas cerca de ti</b><small>Toca para ver los próximos autobuses donde estás</small></span><span class="chev">›</span></button>`;
  const ns=Object.values(STOPS).map(s=>({s,d:Math.hypot(s.p[0]-ME.p[0],s.p[1]-ME.p[1])})).filter(x=>x.d<800).sort((a,b)=>a.d-b.d).slice(0,3);
@@ -861,13 +861,13 @@ const plan=(o,d,t0)=>{const opts=[],Ot=WG?wFrom(o.p,MAXW+400):null,Dt=WG?wFrom(d
  if(opts[0].arr<(res[0]?.arr??1e18)+240||wAll<700)res.push(opts[0]);
  return res.sort((a,b)=>a.arr-b.arr)};
 const dateAt=dd=>new Date(Date.now()+dd*864e5);
-const withDay=(dd,fn)=>{const sD=DAY,sW=DOW;DAY=dayType(dateAt(dd));try{return fn()}finally{DAY=sD;DOW=sW}};
+const withDay=(dd,fn)=>{const sD=DAY,sW=DOW,sDD=DAYD;DAY=dayType(dateAt(dd));try{return fn()}finally{DAY=sD;DOW=sW;DAYD=sDD}};
 const dlab=dd=>dd===0?'hoy':dd===1?'mañana':WD[dateAt(dd).getDay()];
 const tidy=x=>{const L0=x.legs[0],L1=x.legs[1];if(L0&&L0.w&&L1&&!L1.w&&L1.wait>60){const sh=L1.wait-60;L0.t0+=sh;L0.t1+=sh;L1.wait=60}x.start=x.legs[0].t0;return x};
 const planAll=(o,d)=>{const w=PL.when,dd0=w?w.dd:0,t0=w?w.t:T;
  const run=(dd,t,busOnly)=>withDay(dd,()=>plan(o,d,t).filter(x=>!busOnly||x.bus).map(x=>{const y=tidy({...x,legs:x.legs.map(g=>({...g})),dd});const fb=y.legs.find(g=>!g.w);if(fb)y.next=arrAt(fb.l,fb.j,fb.i,fb.dep+90).slice(0,2).map(a=>fb.dep+90+a.w);return y}));
  let res=run(dd0,t0,false);const busN=res.filter(x=>x.bus).length;
- if(busN<3)for(let k=1;k<=4;k++){const dt=dtOf(dateAt(dd0+k));let f0=null;for(const l of L){const v=fstOf(l,dt);if(v!=null&&(f0==null||v<f0))f0=v}if(f0==null)continue;const more=run(dd0+k,Math.max(0,f0*60-1500),true);if(more.length){res=res.concat(more.slice(0,Math.max(2,3-busN)));break}}
+ if(busN<3)for(let k=1;k<=4;k++){const dt=dateAt(dd0+k);let f0=null;for(const l of L){const v=fstOf(l,dt);if(v!=null&&(f0==null||v<f0))f0=v}if(f0==null)continue;const more=run(dd0+k,Math.max(0,f0*60-1500),true);if(more.length){res=res.concat(more.slice(0,Math.max(2,3-busN)));break}}
  return res.sort((a,b)=>(a.dd-b.dd)*864e2+(a.arr-b.arr)||(b.start-a.start))};
 const mins=s=>Math.max(1,Math.round(s/60));
 const fmtM=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
@@ -1052,7 +1052,7 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
   MBT+=dt;if(MBT>=.2||mul!==1){MBT=0;if(refreshB())drawBuses();if(follow&&sel.bus&&!BI[sel.bus]){follow=false;sel.bus=null}updZ();if(follow&&sel.bus){center(st(BI[sel.bus],T).p);setVB()}if(!document.body.classList.contains('zl'))moveBuses()}acc+=dt;if(acc>1){acc=0;if(!demo&&mul===1){const nd=dayType(new Date());if(nd!==DAY){DAY=nd;refreshB.k=null;refreshB();drawBuses()}}setStatus();if(!PL.active&&!VIEWWX&&!VIEWFB&&!VIEWIN&&Date.now()>PBUSY&&!(document.activeElement&&document.activeElement.id==='rt-c')&&!(ZONE==='m'&&zMob()&&!document.body.classList.contains('hassel')))renderPanel()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick)};
 const zoom=(f,cx,cy,quick)=>{const r=rect(),m=mpp();cx=cx??r.width/2;cy=cy??r.height/2;
- const ox=vb[0]+(cx-(r.width-vb[2]/m)/2)*m,oy=vb[1]+(cy-(r.height-vb[3]/m)/2)*m,nw=Math.min(60000,Math.max(250,vb[2]*f)),k=nw/vb[2];
+ const ox=vb[0]+(cx-(r.width-vb[2]/m)/2)*m,oy=vb[1]+(cy-(r.height-vb[3]/m)/2)*m,nw=Math.min(MAPM==='metro'?90000:60000,Math.max(250,vb[2]*f)),k=nw/vb[2];
  vb=[ox-(ox-vb[0])*k,oy-(oy-vb[1])*k,vb[2]*k,vb[3]*k];if(quick)later();else redraw()};
 const nowS=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000};
 T=nowS();

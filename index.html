@@ -538,8 +538,8 @@ const drawRoutes=()=>{let h='';const m=mpp(),pl=PL.active;
   for(const dr of l.dirs)h+=`<polyline data-line="${l.id}" points="${pts(dr.path)}" fill="none" stroke="transparent" stroke-width="18" vector-effect="non-scaling-stroke" style="cursor:pointer"/>`}
  G.routes.innerHTML=h;drawStops()};
 const drawStops=()=>{const m=mpp(),l=sel.line&&LM[sel.line];let h='';if(PL.active){G.stops.innerHTML='';return}
- for(const k in STOPS){const S=STOPS[k],on=!l||S.refs.some(r=>r.l===l),me=sel.stop===k;if(!me&&(!on||(!l&&m>2.2)))continue;if(!inView(S.p[0],S.p[1],100))continue;
-  h+=`<g transform="translate(${S.p[0].toFixed(0)},${S.p[1].toFixed(0)}) scale(${m})" data-stop="${esc(k)}" style="cursor:pointer"><circle r="13" fill="transparent"/><circle r="${me?7:4.5}" fill="#fff" stroke="${me?'var(--sel)':l?l.c:'#5f6368'}" stroke-width="${me?4:2.2}"/>`;
+ for(const k in STOPS){const S=STOPS[k],on=!l||S.refs.some(r=>r.l===l),me=sel.stop===k;if(!me&&(!on||(!l&&m>2.2)))continue;const rr=l&&(S.refs.find(r=>r.l===l&&r.j===sel.dir)||S.refs.find(r=>r.l===l)),P=rr?rr.l.dirs[rr.j].st[rr.i].p:S.p;if(!inView(P[0],P[1],100))continue;
+  h+=`<g transform="translate(${P[0].toFixed(0)},${P[1].toFixed(0)}) scale(${m})" data-stop="${esc(k)}" style="cursor:pointer"><circle r="13" fill="transparent"/><circle r="${me?7:4.5}" fill="#fff" stroke="${me?'var(--sel)':l?l.c:'#5f6368'}" stroke-width="${me?4:2.2}"/>`;
   if(me||(l&&m<3.2)||m<1)h+=`<text x="8" y="-6" font-size="11.5" font-weight="500" fill="var(--ink)" style="paint-order:stroke;stroke:var(--land);stroke-width:3.5px">${esc(S.n)}</text>`;h+='</g>'}
  G.stops.innerHTML=h};
 const drawBuses=()=>{const PLs=planLines();G.buses.innerHTML=B.map(b=>{const on=PL.active?!!(PLs&&PLs.has(b.l.id)):(!sel.line||sel.line===b.l.id),me=sel.bus===b.id,l=b.l;

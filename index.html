@@ -504,7 +504,7 @@ function clampVB(){const r=rect();if(!r.width||!r.height||!vb||vb.some(isNaN))re
 let VC=null;
 function setVB(){clampVB();const v=vb.join(' ');svg.setAttribute('viewBox',v);DYN.setAttribute('viewBox',v);svg.style.transform=DYN.style.transform='';VC=vb.slice()}
 const geo=v=>{const r=rect(),m=Math.max(v[2]/r.width,v[3]/r.height);return{m,ox:(r.width-v[2]/m)/2,oy:(r.height-v[3]/m)/2}};
-function pv(){clampVB();if(!VC){setVB();return}const a=geo(VC),b=geo(vb),k=a.m/b.m;if(k>2.5||k<.4){setVB();return}svg.style.transform=DYN.style.transform=`matrix(${k},0,0,${k},${((VC[0]-vb[0])/b.m+b.ox-k*a.ox).toFixed(1)},${((VC[1]-vb[1])/b.m+b.oy-k*a.oy).toFixed(1)})`}
+function pv(){clampVB();if(!VC){setVB();return}const a=geo(VC),b=geo(vb),k=a.m/b.m;if(k>(PN?8:2.5)||k<(PN?.12:.4)){setVB();return}svg.style.transform=DYN.style.transform=`matrix(${k},0,0,${k},${((VC[0]-vb[0])/b.m+b.ox-k*a.ox).toFixed(1)},${((VC[1]-vb[1])/b.m+b.oy-k*a.oy).toFixed(1)})`}
 const fitLines=r=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of L)for(const d of l.dirs)for(const p of d.path){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
  if(x0>x1)return null;const tp=document.querySelector('.top'),top=Math.max(tp?tp.getBoundingClientRect().bottom:0,148)+6,sh=60,bot=r.height-sh-8,lf=12,rt=r.width-62;
  const aw=Math.max(80,rt-lf),ah=Math.max(80,bot-top),m=Math.max((x1-x0)/aw,(y1-y0)/ah)*1.04,cx=(x0+x1)/2,cy=(y0+y1)/2;return[cx-(lf+aw/2)*m,cy-(top+ah/2)*m,r.width*m,r.height*m]};
@@ -560,7 +560,8 @@ const moveBuses=()=>{const m=mpp();for(const g of G.buses.children){const b=BI[g
  const q=s.lay?p:at(s.dr,s.x+15),dx=q[0]-p[0],dy=q[1]-p[1],ar=g.firstElementChild;if(Math.hypot(dx,dy)>1){ar.style.display='';ar.setAttribute('transform',`rotate(${(Math.atan2(dy,dx)*180/Math.PI+90+ROT).toFixed(0)})`)}else ar.style.display='none'}};
 let zt=0;
 const redraw=(full)=>{setVB();styleZoom();if(full!==false){drawLabels();drawStops();moveBuses()}drawMe()};
-const later=()=>{pv();clearTimeout(zt);zt=setTimeout(()=>{redraw();drawPlan()},140)};
+var PN=0;/* dedos en el mapa: mientras haya alguno no se repinta (más fluido al ampliar) */
+const later=()=>{pv();clearTimeout(zt);zt=setTimeout(()=>{if(PN>0){later();return}redraw();drawPlan()},200)};
 /* panel */
 let SPOT={};try{SPOT=JSON.parse(localStorage.getItem('lv-spots')||'{}')}catch(e){}
 const SPN={home:'Casa',work:'Trabajo'};
@@ -1078,12 +1079,12 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
   if(dragged&&Math.abs(dy)>30){setS(dy<0?(c==='min'?'mid':'full'):(c==='full'?'mid':'min'))}else setS(c==='min'?'mid':c==='mid'?'min':'mid')});
  h.onclick=null}
  const P=new Map();let drag=null,moved=0,pinch=null;
- const pdn=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);svg.setPointerCapture(e.pointerId);
+ const pdn=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);PN=P.size;svg.setPointerCapture(e.pointerId);
   if(P.size===1){drag={x:e.clientX,y:e.clientY,v:vb.slice()};moved=0;svg.classList.add('drag')}else if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),w:vb[2],a:Math.atan2(b[1]-a[1],b[0]-a[0]),r:ROT,on:0};drag=null;moved=99}};svg.addEventListener('pointerdown',pdn);DYN.addEventListener('pointerdown',pdn);
  svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=rect();zoom(pinch.w*pinch.d/d/vb[2],(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,1);let da=(Math.atan2(b[1]-a[1],b[0]-a[0])-pinch.a)*180/Math.PI;da=((da%360)+540)%360-180;if(!pinch.on&&Math.abs(da)>14){pinch.on=1;pinch.r=ROT-da}if(pinch.on)setRot(pinch.r+da,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);return}
   if(!drag)return;const m=mpp(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>5){follow=false;vb[0]=drag.v[0]-dx*m;vb[1]=drag.v[1]-dy*m;pv()}});
- const up=e=>{P.delete(e.pointerId);if(P.size<2){if(pinch&&pinch.on&&ROT&&Math.abs(ROT)<6){const r=rect();setRot(0,r.width/2,r.height/2)}pinch=null};svg.classList.remove('drag');const was=drag;drag=null;
+ const up=e=>{P.delete(e.pointerId);PN=P.size;if(P.size<2){if(pinch&&pinch.on&&ROT&&Math.abs(ROT)<6){const r=rect();setRot(0,r.width/2,r.height/2)}pinch=null};svg.classList.remove('drag');const was=drag;drag=null;
   if(was&&moved<=5&&e.type==='pointerup'){if(PL.pickMe){PL.pickMe=0;meSet(mapPoint(e.clientX,e.clientY),0,1);toast('<small>Tu ubicación</small>Listo. Usaré este punto como tu ubicación.');return}if(PL.active&&PL.pick){const p=mapPoint(e.clientX,e.clientY);PL[PL.pick]={n:nameAt(p),p};PL.pick=null;sheet.classList.remove('min');runPlan();renderPlan();if(zMob())zone('l');return}const t=document.elementFromPoint(e.clientX,e.clientY);if(t)pick(t)}else if(moved>5&&P.size===0)redraw()};
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
  DYN.addEventListener('wheel',e=>{e.preventDefault();svg.dispatchEvent(new WheelEvent('wheel',e))},{passive:false});

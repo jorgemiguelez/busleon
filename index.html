@@ -316,12 +316,12 @@ html{background:linear-gradient(#1f3c88 0 50%,var(--paper,#f4f2ec) 50% 100%)}@me
 .rt .rch{flex:none;color:var(--mut);font-size:22px;line-height:1;padding-left:4px}
 .psum .rsv{display:grid;place-items:center}.psum .rsv svg{width:21px;height:21px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linejoin:round}.psum .rsv.on svg{fill:#f9ab00;stroke:#f9ab00}
 #ih2{position:fixed;inset:0;z-index:60}#ih2 .ihb{position:absolute;inset:0;background:rgba(12,20,45,.45)}#ih2 .ihc{position:absolute;left:12px;right:12px;max-width:420px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:20px;padding:18px 18px 14px;box-shadow:0 14px 40px rgba(12,20,45,.35);font-size:15px}
-#ih2.bl .ihc,#ih2.bc .ihc{bottom:calc(22px + env(safe-area-inset-bottom))}#ih2.tl .ihc,#ih2.tr .ihc{top:calc(22px + env(safe-area-inset-top))}#ih2.mid .ihc{top:50%;transform:translateY(-50%)}
+#ih2.bl .ihc,#ih2.bc .ihc,#ih2.br .ihc{bottom:calc(22px + env(safe-area-inset-bottom))}#ih2.tl .ihc,#ih2.tr .ihc{top:calc(22px + env(safe-area-inset-top))}#ih2.mid .ihc{top:50%;transform:translateY(-50%)}
 #ih2 .ihi{width:52px;height:52px;border-radius:13px;display:block;margin:2px auto 10px}#ih2 .iht{display:block;font-family:var(--disp);font-size:18px;font-weight:700;margin-bottom:8px;text-align:center;line-height:1.25}#ih2 p{margin:0 0 14px;color:var(--mut);line-height:1.4;text-align:center}
 #ih2 ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:s}#ih2 li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);line-height:1.35}#ih2 li:first-child{border-top:0}#ih2 li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:#8fd14f;color:#12204a;font-weight:700;font-size:13px;line-height:24px;text-align:center}
 #ih2 .st{flex:1;min-width:0;line-height:28px}#ih2 .st b{font-weight:700}#ih2 .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:light-dark(#eef2fb,#24304a);color:#1f3c88;vertical-align:middle;margin:-3px 3px 0;line-height:0}#ih2 .k svg{width:16px;height:16px;display:block}
 #ih2 .ibts{display:flex;flex-direction:column;gap:8px}#ih2 .ibt{display:block;text-align:center;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;background:#1f3c88;color:#fff;text-decoration:none;cursor:pointer}#ih2 .ibt.sec{background:light-dark(#eef2fb,#24304a);color:#1f3c88}#ih2 .ibt.lnk{background:none;color:var(--mut)}
-#ih2 .iha{position:absolute;width:0;height:0;border:16px solid transparent;animation:ihb 1s ease-in-out infinite}#ih2.bl .iha,#ih2.bc .iha{bottom:calc(-6px + env(safe-area-inset-bottom));border-top:20px solid #8fd14f;border-bottom:0}#ih2.bl .iha{left:27%}#ih2.bc .iha{left:calc(50% - 16px)}#ih2.tl .iha,#ih2.tr .iha{top:calc(-6px + env(safe-area-inset-top));border-bottom:20px solid #8fd14f;border-top:0}#ih2.tl .iha{left:18px}#ih2.tr .iha{right:18px}
+#ih2 .iha{position:absolute;width:0;height:0;border:16px solid transparent;animation:ihb 1s ease-in-out infinite}#ih2.bl .iha,#ih2.bc .iha,#ih2.br .iha{bottom:calc(-6px + env(safe-area-inset-bottom));border-top:20px solid #8fd14f;border-bottom:0}#ih2.bl .iha{left:27%}#ih2.br .iha{right:14px}#ih2.bc .iha{left:calc(50% - 16px)}#ih2.tl .iha,#ih2.tr .iha{top:calc(-6px + env(safe-area-inset-top));border-bottom:20px solid #8fd14f;border-top:0}#ih2.tl .iha{left:18px}#ih2.tr .iha{right:18px}
 @keyframes ihb{50%{transform:translateY(5px)}}#ih2.tl .iha,#ih2.tr .iha{animation-direction:reverse}
 #gbuses>g{transition:transform .2s linear}#gbuses.nt>g{transition:none}/* buses suaves entre actualizaciones */
 .shr svg{width:20px;height:20px}.note a{color:inherit}
@@ -618,7 +618,9 @@ const favs=()=>{if(!FAV.length)return '';
   if(t==='l:'&&LM[k]){const l=LM[k];return `<button class="item" data-line="${l.id}">${pill(l,'big')}<span class="t"><b>${esc(lname(l))}</b><small>Línea ${l.id}</small></span></button>`}
   if(t==='s:'&&STOPS[k]){const r=live&&stopRows(k)[0];return `<button class="item" data-stop="${esc(k)}"><span class="pill" style="background:var(--mut)">P</span><span class="t"><b>${esc(STOPS[k].n)}</b><small>${r?'Línea '+r.l.id+' hacia '+esc(r.dest):'Parada'}</small></span>${r?eta(r.w):''}</button>`}return''}).join('')+`</div>`};
 const renderChips=()=>{chips.innerHTML=L.map(l=>`<button class="chip ${sel.line===l.id?'on':''}" role="listitem" data-line="${l.id}" aria-pressed="${sel.line===l.id}">${pill(l)}${esc(l.circ?'Circular':l.title.split(' → ').at(-1))}</button>`).join('')};
-let DEFI=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;PLAST=''});
+let DEFI=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;PLAST='';
+ // Chrome tarda en permitir instalar: si la guía ya está abierta, se cambia por el botón directo
+ const o=document.getElementById('ih2'),l=o&&o.querySelector('ol');if(l){l.outerHTML='<p>Ya puedes instalarla con un toque.</p>';o.className='mid';o.querySelector('.iha')?.remove();o.querySelector('.ibts').innerHTML='<button class="ibt" data-now="1">Instalar ahora</button><button class="ibt lnk" data-x="1">Ahora no</button>'}});
 const isSA=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let VIEWIN=false;
@@ -632,7 +634,7 @@ const zone=(z,nofit)=>{const was=ZONE;ZONE=z;if(z==='m'&&typeof panel!=='undefin
 const instOpen=()=>install();
 const instCard=()=>{if(isSA()||innerWidth>=860||Date.now()<+(localStorage.getItem('lv-inst2')||0))return'';
  return `<div class="inst"><button class="ix" data-go="instx" aria-label="Ahora no">×</button><div class="ir"><img src="icon-192.png" alt=""><span><b>Ten BusLeón en tu móvil</b><small>Ábrela desde la pantalla de inicio, como una app. Gratis.</small></span></div><button class="ib" data-go="inst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>Añadir a pantalla de inicio</button></div>`};
-const instHint=()=>{const ua=navigator.userAgent,ios=isIOS(),gsa=/GSA\//.test(ua),inapp=gsa||/FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat|LinkedInApp/i.test(ua),crios=/CriOS/i.test(ua),other=/FxiOS|EdgiOS|OPiOS/i.test(ua),saf=ios&&!crios&&!other&&!inapp,v=+((ua.match(/Version\/(\d+)/)||[])[1]||0),sam=/SamsungBrowser/i.test(ua),and=/android/i.test(ua);
+const instHint=()=>{const ua=navigator.userAgent,ios=isIOS(),gsa=/GSA\//.test(ua),inapp=gsa||/; wv\)|FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat|LinkedInApp/i.test(ua),crios=/CriOS/i.test(ua),other=/FxiOS|EdgiOS|OPiOS/i.test(ua),saf=ios&&!crios&&!other&&!inapp,v=+((ua.match(/Version\/(\d+)/)||[])[1]||0),sam=/SamsungBrowser/i.test(ua),and=/android/i.test(ua);
  const sv=d=>`<span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`,SH=sv('<path d="M12 3v11M8 7l4-4 4 4M8.5 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/>'),PL=sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),MN=sv('<path d="M5 7h14M5 12h14M5 17h9"/>'),DT=sv('<circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/>');
  const ADD=`Elige ${PL} <b>Añadir a pantalla de inicio</b> y después <b>Añadir</b>`;let pos,st=null,body='',btns='';
  if(inapp||(ios&&!saf&&!crios)){pos='mid';body=`Desde ${gsa?'la app de Google':'esta app'} no se puede añadir a la pantalla de inicio. Ábrela en tu navegador y hazlo allí en un momento.`;
@@ -641,12 +643,13 @@ const instHint=()=>{const ua=navigator.userAgent,ios=isIOS(),gsa=/GSA\//.test(ua
  else if(saf&&v>=26){pos='bl';st=[`Toca ${MN} abajo, en la barra de la dirección`,`Toca ${SH} <b>Compartir</b>`,ADD]}
  else if(saf){pos='bc';st=[`Toca ${SH} <b>Compartir</b>, abajo en el centro`,ADD]}
  else if(crios){pos='tl';st=[`Toca ${SH} <b>Compartir</b>, arriba a la izquierda`,ADD]}
- else if(sam){pos='bc';st=[`Toca el menú <b>≡</b> abajo`,`Elige <b>Añadir página a</b> › <b>Pantalla de inicio</b>`]}
+ else if(sam){pos='br';st=[`Toca el menú <b>≡</b> abajo`,`Elige <b>Añadir página a</b> › <b>Pantalla de inicio</b>`]}
+ else if(and&&/EdgA|Firefox|OPR\//.test(ua)){pos='mid';st=[`Toca el menú del navegador (${DT} o <b>≡</b>)`,`Elige <b>Instalar</b> o <b>Añadir a pantalla de inicio</b>`]}
  else if(and){pos='tr';st=[`Toca ${DT} arriba a la derecha`,`Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>`]}
  else{pos='tr';st=[`Busca el icono de instalar en la barra de direcciones, arriba a la derecha`,`O añade www.busleon.es a tus favoritos`]}
  let o=document.getElementById('ih2');if(o)o.remove();o=document.createElement('div');o.id='ih2';o.className=pos;
- o.innerHTML=`<div class="ihb"></div><div class="ihc" role="dialog" aria-label="Añadir BusLeón a la pantalla de inicio"><img src="icon-192.png" alt="" class="ihi"><b class="iht">${pos==='mid'?'Ábrela en tu navegador':'Añade BusLeón a tu pantalla de inicio'}</b>${st?`<ol>${st.map(x=>`<li><span class="st">${x}</span></li>`).join('')}</ol>`:`<p>${body}</p>`}<div class="ibts">${btns}<button class="ibt ${btns?'lnk':''}" data-x="1">${btns?'Ahora no':'Entendido'}</button></div></div>${pos==='mid'?'':'<i class="iha" aria-hidden="true"></i>'}`;
- o.onclick=e=>{const t=e.target.closest('[data-x],[data-cp],.ihb');if(!t)return;if(t.dataset.cp){navigator.clipboard?.writeText('https://www.busleon.es/').then(()=>{t.textContent='Enlace copiado'});return}o.remove()};document.body.appendChild(o)};
+ o.innerHTML=`<div class="ihb"></div><div class="ihc" role="dialog" aria-label="Añadir BusLeón a la pantalla de inicio"><img src="icon-192.png" alt="" class="ihi"><b class="iht">${btns?'Ábrela en tu navegador':'Añade BusLeón a tu pantalla de inicio'}</b>${st?`<ol>${st.map(x=>`<li><span class="st">${x}</span></li>`).join('')}</ol>`:`<p>${body}</p>`}<div class="ibts">${btns}<button class="ibt ${btns?'lnk':''}" data-x="1">${btns?'Ahora no':'Entendido'}</button></div></div>${pos==='mid'?'':'<i class="iha" aria-hidden="true"></i>'}`;
+ o.onclick=e=>{const t=e.target.closest('[data-x],[data-cp],[data-now],.ihb');if(!t)return;if(t.dataset.now){o.remove();install();return}if(t.dataset.cp){navigator.clipboard?.writeText('https://www.busleon.es/').then(()=>{t.textContent='Enlace copiado'});return}o.remove()};document.body.appendChild(o)};
 const install=()=>{if(DEFI){const e=DEFI;e.prompt();e.userChoice.finally(()=>{DEFI=null;PLAST='';renderPanel()})}else instHint()};
 const instPanel=()=>'';
 let RATE=null;const RT={s:0,c:'',st:0};
@@ -1102,7 +1105,7 @@ const start=()=>{build();buildPlaces();DAY=dayType(new Date());refreshB();vb=FIT
  document.getElementById('zme').innerHTML=IC.loc;document.getElementById('zme').onclick=locate;
  {document.getElementById('zbar').onclick=e=>{const b=e.target.closest('[data-z]');if(b)zone(b.dataset.z)};document.getElementById('tomap').onclick=()=>zone('m');
   sheet.addEventListener('click',e=>{if(zMob()&&ZONE==='m'&&!e.target.closest('.back')){e.stopPropagation();e.preventDefault();zone('l')}},true);zone(ZONE,1)}
- {const ib=document.getElementById('instb'),iz=document.getElementById('zins');iz.innerHTML=ib.querySelector('svg').outerHTML;ib.hidden=iz.hidden=isSA();ib.onclick=iz.onclick=instOpen;addEventListener('appinstalled',()=>{ib.hidden=iz.hidden=true;VIEWIN=false;renderPanel()})}
+ {const ib=document.getElementById('instb'),iz=document.getElementById('zins');iz.innerHTML=ib.querySelector('svg').outerHTML;ib.hidden=iz.hidden=isSA();ib.onclick=iz.onclick=instOpen;addEventListener('appinstalled',()=>{try{localStorage.setItem('lv-inst2',Date.now()+90*864e5)}catch(e){}PLAST='';ib.hidden=iz.hidden=true;VIEWIN=false;renderPanel()})}
  rLoad();
  new MutationObserver(()=>{if(ZONE==='m')pMini()}).observe(panel,{childList:true});
 {let lt=0;panel.addEventListener('scroll',()=>{const t=panel.scrollTop;if(Math.abs(t-lt)<6)return;document.body.classList.toggle('tmhide',t>lt&&t>80);lt=t},{passive:true})}
